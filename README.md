@@ -95,6 +95,34 @@ Search:
 .\.venv\Scripts\python.exe -m app.search "How does dense retrieval compare with BM25?"
 ```
 
+## Day 4: answers with citations
+
+| Path | Purpose |
+|---|---|
+| `app/llm.py` | Calls the model through Ollama |
+| `app/ask.py` | Retrieves passages, builds the prompt, checks the citations |
+
+The default is a model on this computer, so no key is needed and nothing
+is sent to a cloud LLM. Download it once, with the Ollama app running:
+
+```powershell
+ollama pull llama3.2:3b
+```
+
+Ask a question:
+
+```powershell
+.\.venv\Scripts\python.exe -m app.ask "Why is Sentence-BERT faster than BERT?"
+```
+
+It runs on the CPU only (`GPU_LAYERS = 0` in `app/llm.py`): on this machine
+the GT 710 made the model about 5 times slower. Expect 1 to 3 minutes per
+question.
+
+To use Ollama's cloud instead (needs usage credits), set
+`LLM_BASE_URL=https://ollama.com`, `LLM_MODEL` and `OLLAMA_API_KEY` in
+`.env`. Your question and passages are then sent to Ollama's servers.
+
 ## Stop the database
 
 Your data is kept:

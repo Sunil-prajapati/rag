@@ -12,6 +12,13 @@ load_dotenv(ROOT / ".env")
 # Changing it means changing VECTOR(384) in db/schema.sql and re-embedding.
 EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
 
+# The LLM that writes answers. By default it is Ollama on this computer.
+# For Ollama's cloud, set LLM_BASE_URL=https://ollama.com, a cloud model name
+# and OLLAMA_API_KEY in .env. The local setup needs no key.
+LLM_BASE_URL = os.getenv("LLM_BASE_URL", "http://localhost:11434").strip().rstrip("/")
+LLM_MODEL = os.getenv("LLM_MODEL", "llama3.2:3b").strip()
+OLLAMA_API_KEY = os.getenv("OLLAMA_API_KEY", "").strip()
+
 DB_SETTINGS = {
     "user": os.environ["POSTGRES_USER"],
     "password": os.environ["POSTGRES_PASSWORD"],
