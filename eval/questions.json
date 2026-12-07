@@ -259,6 +259,16 @@
       "file": "2004.04906v3.pdf",
       "page": 1,
       "quote": "A term-based system would have difficulty retrieving such a context"
+    },
+    {
+      "file": "2004.04906v3.pdf",
+      "page": 7,
+      "quote": "while DPR captures lexical variations or semantic relationships better"
+    },
+    {
+      "file": "2004.04906v3.pdf",
+      "page": 12,
+      "quote": "cannot capture lexical variations or semantic relationships well"
     }
   ]
 },
@@ -298,6 +308,11 @@
       "file": "2004.04906v3.pdf",
       "page": 3,
       "quote": "index them using FAISS"
+    },
+    {
+      "file": "2004.04906v3.pdf",
+      "page": 7,
+      "quote": "With the help of FAISS in-memory index"
     }
   ]
 },
@@ -408,7 +423,7 @@
     {
       "file": "2005.11401v4.pdf",
       "page": 3,
-      "quote": "draw a different latent document for each target token"
+      "quote": "a different latent document for each target token"
     }
   ]
 },
@@ -478,6 +493,16 @@
       "file": "2005.11401v4.pdf",
       "page": 9,
       "quote": "hot-swapped to update the model without requiring any retraining"
+    },
+    {
+      "file": "2005.11401v4.pdf",
+      "page": 2,
+      "quote": "the non-parametric memory can be replaced to update the models"
+    },
+    {
+      "file": "2005.11401v4.pdf",
+      "page": 9,
+      "quote": "update the model’s memory by editing the document index"
     }
   ]
 },

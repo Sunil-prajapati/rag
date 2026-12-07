@@ -1,0 +1,316 @@
+{
+  "setup": {
+    "date": "2026-12-07",
+    "split": "dev",
+    "retriever": "vector",
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "chunk_tokens": 400,
+    "overlap_tokens": 60,
+    "documents": 5,
+    "chunks": 188
+  },
+  "questions": 36,
+  "hit@1": 0.556,
+  "hit@3": 0.861,
+  "hit@5": 0.889,
+  "mrr@5": 0.705,
+  "by_type": {
+    "exact": {
+      "questions": 8,
+      "hit@5": 1.0,
+      "mrr@5": 0.812
+    },
+    "fact": {
+      "questions": 16,
+      "hit@5": 0.812,
+      "mrr@5": 0.677
+    },
+    "paraphrase": {
+      "questions": 12,
+      "hit@5": 0.917,
+      "mrr@5": 0.669
+    }
+  },
+  "rows": [
+    {
+      "id": "q01",
+      "type": "fact",
+      "question": "How many tokens is the query limited to in the BERT passage re-ranker?",
+      "rank": 2,
+      "top_score": 0.83
+    },
+    {
+      "id": "q02",
+      "type": "paraphrase",
+      "question": "What are the steps of a basic question answering system that ranks passages?",
+      "rank": 2,
+      "top_score": 0.78
+    },
+    {
+      "id": "q03",
+      "type": "fact",
+      "question": "By how much did the BERT re-ranker beat the previous best result on MS MARCO?",
+      "rank": 1,
+      "top_score": 0.694
+    },
+    {
+      "id": "q05",
+      "type": "paraphrase",
+      "question": "How little training data does the re-ranker need to beat the older best system?",
+      "rank": 27,
+      "top_score": 0.725
+    },
+    {
+      "id": "q06",
+      "type": "fact",
+      "question": "Why is Sentence-BERT much faster than BERT for finding similar sentence pairs?",
+      "rank": 1,
+      "top_score": 0.858
+    },
+    {
+      "id": "q07",
+      "type": "exact",
+      "question": "Classification Objective Function",
+      "rank": 2,
+      "top_score": 0.703
+    },
+    {
+      "id": "q08",
+      "type": "paraphrase",
+      "question": "When training on labelled sentence pairs, how are the two sentence vectors joined?",
+      "rank": 2,
+      "top_score": 0.815
+    },
+    {
+      "id": "q10",
+      "type": "paraphrase",
+      "question": "What goes wrong if plain BERT outputs are compared with cosine similarity?",
+      "rank": 1,
+      "top_score": 0.754
+    },
+    {
+      "id": "q11",
+      "type": "fact",
+      "question": "What distance measure is used for the triplet objective in SBERT?",
+      "rank": 8,
+      "top_score": 0.711
+    },
+    {
+      "id": "q13",
+      "type": "exact",
+      "question": "What is smart batching?",
+      "rank": 1,
+      "top_score": 0.656
+    },
+    {
+      "id": "q14",
+      "type": "fact",
+      "question": "On which similarity dataset does SBERT do worse than Universal Sentence Encoder?",
+      "rank": 6,
+      "top_score": 0.857
+    },
+    {
+      "id": "q15",
+      "type": "fact",
+      "question": "How does dense passage retrieval compare with BM25?",
+      "rank": 1,
+      "top_score": 0.81
+    },
+    {
+      "id": "q16",
+      "type": "paraphrase",
+      "question": "Why can keyword matching fail when the answer uses different words from the question?",
+      "rank": 1,
+      "top_score": 0.702
+    },
+    {
+      "id": "q17",
+      "type": "fact",
+      "question": "How long is each Wikipedia passage in the DPR experiments?",
+      "rank": 2,
+      "top_score": 0.715
+    },
+    {
+      "id": "q18",
+      "type": "fact",
+      "question": "How many passages are in the DPR Wikipedia corpus?",
+      "rank": 1,
+      "top_score": 0.722
+    },
+    {
+      "id": "q19",
+      "type": "fact",
+      "question": "Which library does DPR use to index the passage vectors?",
+      "rank": 1,
+      "top_score": 0.743
+    },
+    {
+      "id": "q20",
+      "type": "paraphrase",
+      "question": "How can other questions in a training batch supply extra wrong examples?",
+      "rank": 2,
+      "top_score": 0.757
+    },
+    {
+      "id": "q22",
+      "type": "fact",
+      "question": "How many questions per second can DPR process during retrieval?",
+      "rank": 1,
+      "top_score": 0.763
+    },
+    {
+      "id": "q24",
+      "type": "exact",
+      "question": "What values of b and k1 were used for BM25?",
+      "rank": 1,
+      "top_score": 0.695
+    },
+    {
+      "id": "q25",
+      "type": "fact",
+      "question": "How many training examples does DPR need to beat BM25?",
+      "rank": 1,
+      "top_score": 0.682
+    },
+    {
+      "id": "q26",
+      "type": "exact",
+      "question": "What is the difference between RAG-Sequence and RAG-Token?",
+      "rank": 2,
+      "top_score": 0.733
+    },
+    {
+      "id": "q27",
+      "type": "paraphrase",
+      "question": "What two kinds of memory does a RAG model put together?",
+      "rank": 1,
+      "top_score": 0.722
+    },
+    {
+      "id": "q28",
+      "type": "fact",
+      "question": "Which model generates the text in RAG and how large is it?",
+      "rank": 21,
+      "top_score": 0.742
+    },
+    {
+      "id": "q29",
+      "type": "paraphrase",
+      "question": "How can the system learn new facts without being trained again?",
+      "rank": 1,
+      "top_score": 0.612
+    },
+    {
+      "id": "q31",
+      "type": "fact",
+      "question": "How accurate is RAG on NQ when no retrieved document contains the answer?",
+      "rank": 3,
+      "top_score": 0.788
+    },
+    {
+      "id": "q33",
+      "type": "exact",
+      "question": "What is Thorough Decoding?",
+      "rank": 1,
+      "top_score": 0.709
+    },
+    {
+      "id": "q34",
+      "type": "fact",
+      "question": "How did human judges compare the factual accuracy of BART and RAG?",
+      "rank": 1,
+      "top_score": 0.719
+    },
+    {
+      "id": "q35",
+      "type": "paraphrase",
+      "question": "What harmful uses do the RAG authors worry about?",
+      "rank": 1,
+      "top_score": 0.696
+    },
+    {
+      "id": "q36",
+      "type": "fact",
+      "question": "How do I create an HNSW index with cosine distance?",
+      "rank": 2,
+      "top_score": 0.765
+    },
+    {
+      "id": "q37",
+      "type": "exact",
+      "question": "What is the default value of hnsw.ef_search?",
+      "rank": 1,
+      "top_score": 0.73
+    },
+    {
+      "id": "q38",
+      "type": "paraphrase",
+      "question": "Why do I get fewer rows than expected when I filter an approximate search?",
+      "rank": 1,
+      "top_score": 0.765
+    },
+    {
+      "id": "q39",
+      "type": "paraphrase",
+      "question": "Which index type is quicker to build and needs less memory?",
+      "rank": 3,
+      "top_score": 0.748
+    },
+    {
+      "id": "q40",
+      "type": "exact",
+      "question": "What does the <#> operator return?",
+      "rank": 2,
+      "top_score": 0.646
+    },
+    {
+      "id": "q42",
+      "type": "exact",
+      "question": "What does relaxed_order do in iterative index scans?",
+      "rank": 1,
+      "top_score": 0.826
+    },
+    {
+      "id": "q43",
+      "type": "paraphrase",
+      "question": "How do I turn a cosine distance into a similarity score?",
+      "rank": 5,
+      "top_score": 0.716
+    },
+    {
+      "id": "q44",
+      "type": "fact",
+      "question": "How do I combine keyword search with vector search in Postgres?",
+      "rank": 1,
+      "top_score": 0.778
+    },
+    {
+      "id": "q45",
+      "type": "unanswerable",
+      "question": "What is the best recipe for chocolate cake?",
+      "rank": null,
+      "top_score": 0.441
+    },
+    {
+      "id": "q46",
+      "type": "unanswerable",
+      "question": "How does LoRA reduce the number of trainable parameters?",
+      "rank": null,
+      "top_score": 0.669
+    },
+    {
+      "id": "q47",
+      "type": "unanswerable",
+      "question": "How does QLoRA store model weights in 4 bits?",
+      "rank": null,
+      "top_score": 0.681
+    },
+    {
+      "id": "q49",
+      "type": "unanswerable",
+      "question": "How much does the GPT-4 API cost per million tokens?",
+      "rank": null,
+      "top_score": 0.592
+    }
+  ]
+}

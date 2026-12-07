@@ -177,6 +177,45 @@ Read the questions and quotes:
 .\.venv\Scripts\python.exe -m app.testset --show
 ```
 
+## Day 7: retrieval baseline
+
+| Path | Purpose |
+|---|---|
+| `app/evaluate.py` | Scores retrieval on the test set (no LLM) |
+| `eval/results/` | Saved scores, one file per experiment |
+
+Score the `dev` questions:
+
+```powershell
+.\.venv\Scripts\python.exe -m app.evaluate
+```
+
+To keep a result, add `--name` with a new name, for example
+`--name keyword-only`. An existing result is never overwritten.
+
+- **hit@k**: share of questions with a correct passage in the top k.
+- **MRR@5**: average of 1/rank of the first correct passage. Rank 1 counts
+  as 1, rank 2 as 0.5, and not in the top 5 as 0.
+
+### Baseline
+
+Vector search only, `bge-small-en-v1.5`, chunks of up to 400 tokens with up
+to 60 repeated, 188 chunks, 36 answerable `dev` questions:
+
+| hit@1 | hit@3 | hit@5 | MRR@5 |
+|---|---|---|---|
+| 55.6% | 86.1% | 88.9% | 0.705 |
+
+Read these with care:
+
+- With 36 questions, one question changes hit@5 by about 2.8 points.
+- The questions were written from the passages, so real users' questions
+  would probably score lower.
+- After the first run, passages that also answer a question but had no label
+  were added for 3 `dev` questions, and one quote was shortened. This raised
+  hit@5 from 86.1% to 88.9% and MRR@5 from 0.631 to 0.705. The system did
+  not change. The `test` labels were not reviewed this way.
+
 ## Stop the database
 
 Your data is kept:
