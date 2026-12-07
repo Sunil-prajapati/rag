@@ -1,0 +1,5 @@
+# Day 1 only. More packages are added when we need them.
+psycopg[binary]   # talks to PostgreSQL
+pgvector          # lets Python send and receive vector values
+numpy             # holds the vectors
+python-dotenv     # reads the .env file

@@ -1,0 +1,6 @@
+.env
+.venv/
+__pycache__/
+# Your documents stay on your computer
+data/*
+!data/.gitkeep
