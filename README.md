@@ -216,6 +216,48 @@ Read these with care:
   hit@5 from 86.1% to 88.9% and MRR@5 from 0.631 to 0.705. The system did
   not change. The `test` labels were not reviewed this way.
 
+## Day 8: chunk size and overlap
+
+| Path | Purpose |
+|---|---|
+| `app/chunk_experiment.py` | Scores several chunk sizes without changing the database |
+
+```powershell
+.\.venv\Scripts\python.exe -m app.chunk_experiment
+```
+
+Same documents, model, search and questions; only the chunking changes.
+
+| Chunk tokens | Overlap | Chunks | hit@1 | hit@3 | hit@5 | MRR@5 | In 2000 tokens |
+|---|---|---|---|---|---|---|---|
+| 256 | 0 | 258 | 50.0% | 72.2% | 86.1% | 0.637 | 94.4% |
+| 256 | 40 | 291 | 55.6% | 77.8% | 86.1% | 0.677 | 94.4% |
+| 400 | 0 | 171 | 33.3% | 69.4% | 80.6% | 0.526 | 80.6% |
+| **400** | **60** | 188 | 55.6% | 86.1% | 88.9% | 0.705 | 88.9% |
+| 500 | 0 | 146 | 47.2% | 75.0% | 88.9% | 0.627 | 88.9% |
+| 500 | 75 | 158 | 50.0% | 80.6% | 86.1% | 0.647 | 86.1% |
+
+"In 2000 tokens" is how often a correct passage is reached within the same
+amount of text, which is fairer than comparing 5 small chunks with 5 large
+ones.
+
+**Decision: keep 400 / 60.** It is best or tied on hit@1, hit@3, hit@5 and
+MRR@5.
+
+- Overlap raised hit@1, hit@3 and MRR@5 at all three sizes. Its effect on
+  hit@5 was mixed.
+- 256-token chunks did better within 2000 tokens (34 of 36 against 32), a
+  difference of only 2 questions.
+- Where the chunk edges fall matters: every other setting found `q14`, which
+  400 / 60 misses.
+- `q28` is not in the top 5 with any setting.
+- 1024 tokens was not tested. It needs a model that reads longer text.
+- The labels added on Day 7 came from reading 400 / 60 results, which may
+  favour that setting, mainly on hit@1 and MRR@5.
+
+Two more quotes (`q16`, `q38`) were shortened because a chunk edge cut off a
+word or two. The baseline scores did not change.
+
 ## Stop the database
 
 Your data is kept:

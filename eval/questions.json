@@ -258,7 +258,7 @@
     {
       "file": "2004.04906v3.pdf",
       "page": 1,
-      "quote": "A term-based system would have difficulty retrieving such a context"
+      "quote": "A term-based system would have difficulty retrieving such"
     },
     {
       "file": "2004.04906v3.pdf",
@@ -649,7 +649,7 @@
     {
       "file": "pgvector.md",
       "page": null,
-      "quote": "less results due to dead tuples or filtering conditions in the query"
+      "quote": "due to dead tuples or filtering conditions"
     }
   ]
 },
