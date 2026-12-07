@@ -11,20 +11,17 @@ from app.embedder import embed_passages, is_too_long
 BATCH = 32
 
 
-def main() -> None:
+def embed_pending() -> int:
+    """Embed every chunk without a vector and return how many there were."""
     with connect() as conn:
         rows = conn.execute(
             "SELECT id, content FROM chunks WHERE embedding IS NULL ORDER BY id"
         ).fetchall()
-        if not rows:
-            print("Nothing to do: every chunk already has an embedding")
-            return
 
         too_long = sum(is_too_long(content) for _, content in rows)
         if too_long:
             print(f"warning: {too_long} chunks are too long and will be cut off")
 
-        started = time.perf_counter()
         for first in range(0, len(rows), BATCH):
             batch = rows[first : first + BATCH]
             vectors = embed_passages([content for _, content in batch])
@@ -36,7 +33,16 @@ def main() -> None:
             conn.commit()  # if stopped, the next run continues from here
             print(f"{first + len(batch)} / {len(rows)}")
 
-    print(f"Embedded {len(rows)} chunks in {time.perf_counter() - started:.0f} s")
+    return len(rows)
+
+
+def main() -> None:
+    started = time.perf_counter()
+    count = embed_pending()
+    if count:
+        print(f"Embedded {count} chunks in {time.perf_counter() - started:.0f} s")
+    else:
+        print("Nothing to do: every chunk already has an embedding")
 
 
 if __name__ == "__main__":

@@ -123,6 +123,29 @@ To use Ollama's cloud instead (needs usage credits), set
 `LLM_BASE_URL=https://ollama.com`, `LLM_MODEL` and `OLLAMA_API_KEY` in
 `.env`. Your question and passages are then sent to Ollama's servers.
 
+## Day 5: HTTP API
+
+| Path | Purpose |
+|---|---|
+| `app/api.py` | FastAPI endpoints around the same code as the commands |
+
+| Endpoint | What it does |
+|---|---|
+| `GET /documents` | Lists the files and their chunk counts |
+| `POST /upload` | Saves a `.pdf` or `.md` file to `data/`, then ingests and embeds it |
+| `POST /ask` | Returns the answer, its sources and any warnings |
+
+Start the API (needs the database and Ollama running):
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn app.api:app
+```
+
+Then open http://127.0.0.1:8000/docs to try the endpoints. Press `Ctrl+C`
+to stop. There is no login, so do not expose it to a network.
+
+Uploading a file with an existing name replaces it.
+
 ## Stop the database
 
 Your data is kept:

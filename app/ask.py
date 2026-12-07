@@ -40,6 +40,40 @@ def cited_numbers(answer: str) -> list[int]:
     return sorted({int(n) for group in groups for n in group.split(",")})
 
 
+class NoPassages(Exception):
+    """There is nothing to search yet."""
+
+
+def answer_question(question: str) -> dict:
+    """The whole RAG flow. Used by the command line and by the API."""
+    hits = search(question)  # 1. retrieve
+    if not hits:
+        raise NoPassages("No passages found. Add documents first.")
+    answer = chat(build_messages(question, hits))  # 2. augment, 3. generate
+
+    # Never trust the citations blindly: check them against what was sent
+    cited = cited_numbers(answer)
+    valid = [n for n in cited if 1 <= n <= len(hits)]
+    sources = [
+        {
+            "number": number,
+            "file": hits[number - 1]["file"],
+            "page": hits[number - 1]["page"],
+            "snippet": " ".join(hits[number - 1]["content"].split())[:150],
+        }
+        for number in valid
+    ]
+
+    warnings = []
+    invalid = [n for n in cited if n not in valid]
+    if invalid:
+        warnings.append(f"the answer cites sources that do not exist: {invalid}")
+    if not valid and NO_ANSWER.rstrip(".") not in answer.replace("’", "'"):
+        warnings.append("this answer cites no source, so do not trust it")
+
+    return {"answer": answer, "sources": sources, "warnings": warnings}
+
+
 def main() -> None:
     question = " ".join(sys.argv[1:]).strip()
     if not question:
@@ -47,33 +81,21 @@ def main() -> None:
         return
     sys.stdout.reconfigure(errors="replace")
 
-    hits = search(question)  # 1. retrieve
-    if not hits:
-        print("No passages found. Run app.ingest and app.embed first.")
-        return
-    print("Writing the answer (this can take minutes on a CPU)...", flush=True)
+    print("Searching and writing the answer (minutes on a CPU)...", flush=True)
     try:
-        answer = chat(build_messages(question, hits))  # 2. augment, 3. generate
-    except LLMError as error:
+        result = answer_question(question)
+    except (LLMError, NoPassages) as error:
         print(f"\n{error}")
         sys.exit(1)
 
-    print(f"\n{answer}")
-
-    # Never trust the citations blindly: check them against what was sent
-    cited = cited_numbers(answer)
-    valid = [n for n in cited if 1 <= n <= len(hits)]
-    if valid:
+    print(f"\n{result['answer']}")
+    if result["sources"]:
         print("\nSources:")
-        for number in valid:
-            hit = hits[number - 1]
-            snippet = " ".join(hit["content"].split())[:150]
-            print(f"  [{number}] {location(hit)}\n      {snippet}...")
-    invalid = [n for n in cited if n not in valid]
-    if invalid:
-        print(f"\nwarning: the answer cites sources that do not exist: {invalid}")
-    if not valid and NO_ANSWER.rstrip(".") not in answer.replace("’", "'"):
-        print("\nwarning: this answer cites no source, so do not trust it")
+        for source in result["sources"]:
+            where = location(source)
+            print(f"  [{source['number']}] {where}\n      {source['snippet']}...")
+    for warning in result["warnings"]:
+        print(f"\nwarning: {warning}")
 
 
 if __name__ == "__main__":
