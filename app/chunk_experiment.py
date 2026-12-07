@@ -18,7 +18,14 @@ import numpy as np
 from app.chunker import CHUNK_TOKENS, OVERLAP_TOKENS, chunk_text, count_tokens
 from app.config import EMBEDDING_MODEL, ROOT
 from app.embedder import embed_passages, embed_query, is_too_long
-from app.evaluate import LOOK_DEPTH, RESULTS, TOP_K, evaluate, first_correct_rank
+from app.evaluate import (
+    LOOK_DEPTH,
+    RESULTS,
+    TOP_K,
+    evaluate,
+    first_correct_rank,
+    found,
+)
 from app.loader import SUPPORTED, load_pages
 from app.testset import load, matches
 
@@ -101,10 +108,6 @@ def run(corpus, questions: list[dict], size: int, overlap: int) -> dict:
         "within_budget": round(len(fits) / len(answerable), 3),
         **result,
     }
-
-
-def found(result: dict) -> set[str]:
-    return {r["id"] for r in result["rows"] if r["rank"] and r["rank"] <= TOP_K}
 
 
 def report(results: list[dict]) -> None:

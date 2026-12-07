@@ -7,7 +7,7 @@
 | `docker-compose.yml` | Starts PostgreSQL with pgvector |
 | `.env` | Database settings (not committed to Git) |
 | `requirements.txt` | Python packages |
-| `db/schema.sql` | The two tables: `documents` and `chunks` |
+| `db/schema.sql` | The two tables, `documents` and `chunks`, and their indexes |
 | `app/config.py` | Reads the settings |
 | `app/db.py` | Opens database connections |
 | `app/init_db.py` | Creates the tables |
@@ -257,6 +257,61 @@ MRR@5.
 
 Two more quotes (`q16`, `q38`) were shortened because a chunk edge cut off a
 word or two. The baseline scores did not change.
+
+## Day 9: keyword search
+
+| Path | Purpose |
+|---|---|
+| `db/schema.sql` | Adds the `search_text` column and its GIN index |
+| `app/keyword_search.py` | Returns the 5 passages that best match the words |
+
+Add the column and index (safe to run again). PostgreSQL fills the column for
+existing chunks and for every chunk ingested later:
+
+```powershell
+.\.venv\Scripts\python.exe -m app.init_db
+```
+
+Search:
+
+```powershell
+.\.venv\Scripts\python.exe -m app.keyword_search "What values of b and k1 were used for BM25?"
+```
+
+Score it and compare with the baseline:
+
+```powershell
+.\.venv\Scripts\python.exe -m app.evaluate --retriever keyword --compare baseline
+```
+
+Same chunks and questions:
+
+| Search | hit@1 | hit@3 | hit@5 | MRR@5 |
+|---|---|---|---|---|
+| Vector (baseline) | 55.6% | 86.1% | 88.9% | 0.705 |
+| Keyword | 58.3% | 83.3% | 86.1% | 0.701 |
+
+- Only keyword search finds `q11` and `q14`. Only vector search finds `q02`,
+  `q08` and `q17`. Neither finds `q05` or `q28`.
+- At least one of them has a correct passage in its top 5 for 34 of 36
+  questions. That is two lists of 5, so it shows what hybrid search could
+  gain, not what it will score.
+- By type, keyword search ranks `exact` questions higher (MRR@5 0.875 against
+  0.812) and `paraphrase` questions lower (0.507 against 0.669).
+
+How the query is built and ranked:
+
+- Words must be joined with OR. With AND, 28 of the 40 `dev` questions
+  matched no chunk at all.
+- `ts_rank` was chosen over `ts_rank_cd` (hit@5 75.0%) by comparing them on
+  the `dev` questions. Neither is BM25: rare words do not count for more.
+- Punctuation is not indexed, so a search for `<#>` alone returns nothing.
+
+Passages that also answer `q18` and `q27` but had no label were found in the
+keyword results and added. The baseline scores did not change. Day 8's saved
+results were made before this: with the new labels hit@5 is the same for
+every setting, some MRR@5 values are slightly higher, and 400 / 60 still
+leads.
 
 ## Stop the database
 

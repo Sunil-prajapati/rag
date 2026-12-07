@@ -35,8 +35,11 @@ def main() -> None:
         print('Usage: python -m app.search "your question"')
         return
     sys.stdout.reconfigure(errors="replace")
+    print_hits(search(question))
 
-    for rank, hit in enumerate(search(question), start=1):
+
+def print_hits(hits: list[dict]) -> None:
+    for rank, hit in enumerate(hits, start=1):
         where = hit["file"] + (f", page {hit['page']}" if hit["page"] else "")
         snippet = " ".join(hit["content"].split())[:220]
         print(f"\n{rank}. [{hit['score']:.3f}] {where}\n   {snippet}...")

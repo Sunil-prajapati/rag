@@ -1,7 +1,9 @@
 """Scores retrieval on the test set. No LLM is used.
 
-python -m app.evaluate                    score the dev questions
-python -m app.evaluate --name baseline    score and save the result
+python -m app.evaluate                          score vector search
+python -m app.evaluate --retriever keyword      score keyword search
+python -m app.evaluate --compare baseline       also show what differs
+python -m app.evaluate --name baseline          score and save the result
 
 hit@k : share of questions with a correct passage in the top k
 MRR@k : average of 1/rank of the first correct passage (0 if not in top k)
@@ -12,12 +14,13 @@ import json
 import sys
 from datetime import date
 
+from app import keyword_search, search
 from app.chunker import CHUNK_TOKENS, OVERLAP_TOKENS
 from app.config import EMBEDDING_MODEL, ROOT
 from app.db import connect
-from app.search import search
 from app.testset import load, matches
 
+RETRIEVERS = {"vector": search.search, "keyword": keyword_search.search}
 TOP_K = 5
 LOOK_DEPTH = 30  # how far down to look, to see where a missed answer ended up
 RESULTS = ROOT / "eval" / "results"
@@ -101,15 +104,36 @@ def report(result: dict) -> None:
         scores = [
             r["top_score"]
             for r in result["rows"]
-            if (r["type"] == "unanswerable") == wanted
+            # None means the search returned nothing at all
+            if (r["type"] == "unanswerable") == wanted and r["top_score"] is not None
         ]
         if scores:
             print(f"\nTop score, {label}: {min(scores):.3f} to {max(scores):.3f}")
 
 
+def found(result: dict) -> set[str]:
+    """Questions with a correct passage in the top results."""
+    return {r["id"] for r in result["rows"] if r["rank"] and r["rank"] <= TOP_K}
+
+
+def compare(result: dict, other: dict, name: str) -> None:
+    mine, theirs = found(result), found(other)
+    answerable = {r["id"] for r in result["rows"] if r["type"] != "unanswerable"}
+    print(f"\nCompared with {name} (top {TOP_K})")
+    for label, ids in (
+        ("only this run finds", mine - theirs),
+        (f"only {name} finds", theirs - mine),
+        ("neither finds", answerable - mine - theirs),
+    ):
+        print(f"  {label}: {', '.join(sorted(ids)) or 'none'}")
+    print(f"  at least one finds: {len(mine | theirs)} of {len(answerable)}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Score retrieval on the test set")
     parser.add_argument("--split", choices=["dev", "test"], default="dev")
+    parser.add_argument("--retriever", choices=RETRIEVERS, default="vector")
+    parser.add_argument("--compare", help="a saved result to compare with")
     parser.add_argument("--name", help="save the result as eval/results/NAME.json")
     args = parser.parse_args()
     sys.stdout.reconfigure(errors="replace")
@@ -117,6 +141,14 @@ def main() -> None:
     target = RESULTS / f"{args.name}.json" if args.name else None
     if target and target.exists():
         sys.exit(f"{target.name} already exists. Choose another --name.")
+    other = None
+    if args.compare:
+        saved = RESULTS / f"{args.compare}.json"
+        if not saved.exists():
+            sys.exit(f"{saved.name} does not exist in eval/results/.")
+        other = json.loads(saved.read_text(encoding="utf-8"))
+        if other["setup"]["split"] != args.split:
+            sys.exit(f"{saved.name} used another split, so it cannot be compared.")
     if args.split == "test":
         print("Using the held-out questions. Do not tune the system on these results.")
 
@@ -126,11 +158,16 @@ def main() -> None:
             "SELECT count(DISTINCT document_id), count(*) FROM chunks"
             " WHERE embedding IS NOT NULL"
         ).fetchone()
+    method = (
+        {"embedding_model": EMBEDDING_MODEL}
+        if args.retriever == "vector"
+        else {"ranking": keyword_search.RANKING}
+    )
     setup = {
         "date": date.today().isoformat(),
         "split": args.split,
-        "retriever": "vector",
-        "embedding_model": EMBEDDING_MODEL,
+        "retriever": args.retriever,
+        **method,
         "chunk_tokens": CHUNK_TOKENS,
         "overlap_tokens": OVERLAP_TOKENS,
         "documents": documents,
@@ -138,8 +175,11 @@ def main() -> None:
     }
     print(", ".join(f"{k}={v}" for k, v in setup.items()))
 
-    result = evaluate([q for q in load() if q["split"] == args.split], search)
+    questions = [q for q in load() if q["split"] == args.split]
+    result = evaluate(questions, RETRIEVERS[args.retriever])
     report(result)
+    if other:
+        compare(result, other, args.compare)
 
     if target:
         RESULTS.mkdir(parents=True, exist_ok=True)

@@ -24,3 +24,13 @@ CREATE TABLE IF NOT EXISTS chunks (
 -- The result is approximate. vector_cosine_ops matches the <=> operator.
 CREATE INDEX IF NOT EXISTS chunks_embedding_idx
     ON chunks USING hnsw (embedding vector_cosine_ops);
+
+-- Keyword search: the words of each chunk, reduced to their stems
+-- ("trained" becomes "train") with common words such as "the" removed.
+-- PostgreSQL fills this column itself, so ingestion does not change.
+ALTER TABLE chunks ADD COLUMN IF NOT EXISTS search_text TSVECTOR
+    GENERATED ALWAYS AS (to_tsvector('english', content)) STORED;
+
+-- GIN index: looks up which chunks contain a word, like the index of a book.
+CREATE INDEX IF NOT EXISTS chunks_search_text_idx
+    ON chunks USING gin (search_text);
