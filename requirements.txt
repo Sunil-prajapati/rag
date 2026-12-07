@@ -1,5 +1,6 @@
 # Packages are added when we need them.
 pypdf             # reads text from PDF files (Day 2)
+sentence-transformers  # runs the embedding model (Day 3), installs PyTorch
 psycopg[binary]   # talks to PostgreSQL
 pgvector          # lets Python send and receive vector values
 numpy             # holds the vectors

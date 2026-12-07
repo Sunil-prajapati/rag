@@ -19,3 +19,8 @@ CREATE TABLE IF NOT EXISTS chunks (
     embedding   VECTOR(384),        -- 384 = output size of bge-small-en-v1.5
     UNIQUE (document_id, chunk_index)
 );
+
+-- HNSW index: finds near vectors without comparing against every row.
+-- The result is approximate. vector_cosine_ops matches the <=> operator.
+CREATE INDEX IF NOT EXISTS chunks_embedding_idx
+    ON chunks USING hnsw (embedding vector_cosine_ops);

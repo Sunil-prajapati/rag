@@ -51,7 +51,7 @@ Insert and search test vectors:
 | Path | Purpose |
 |---|---|
 | `app/loader.py` | Reads and cleans PDF and Markdown files |
-| `app/chunker.py` | Splits text: 300 words per chunk, 50 repeated |
+| `app/chunker.py` | Splits text: up to 400 tokens per chunk, up to 60 repeated |
 | `app/ingest.py` | Saves the chunks to the database |
 
 Show what would be saved, without changing the database:
@@ -67,6 +67,33 @@ Save (safe to run again; each file is replaced, not duplicated):
 ```
 
 A file you remove from `data/` stays in the database until you delete its row.
+
+## Day 3: embeddings and search
+
+| Path | Purpose |
+|---|---|
+| `app/embedder.py` | Loads `bge-small-en-v1.5` and turns text into vectors |
+| `app/embed.py` | Fills the `embedding` column |
+| `app/search.py` | Returns the 5 passages closest to a question |
+
+Create the HNSW index (safe to run again):
+
+```powershell
+.\.venv\Scripts\python.exe -m app.init_db
+```
+
+Embed the chunks (run this after every ingestion, which clears embeddings
+for the files it replaces):
+
+```powershell
+.\.venv\Scripts\python.exe -m app.embed
+```
+
+Search:
+
+```powershell
+.\.venv\Scripts\python.exe -m app.search "How does dense retrieval compare with BM25?"
+```
 
 ## Stop the database
 
