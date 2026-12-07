@@ -1,0 +1,771 @@
+[
+{
+  "id": "q01",
+  "split": "dev",
+  "type": "fact",
+  "question": "How many tokens is the query limited to in the BERT passage re-ranker?",
+  "evidence": [
+    {
+      "file": "1901.04085v5.pdf",
+      "page": 2,
+      "quote": "truncate the query to have at most 64 tokens"
+    }
+  ]
+},
+{
+  "id": "q02",
+  "split": "dev",
+  "type": "paraphrase",
+  "question": "What are the steps of a basic question answering system that ranks passages?",
+  "evidence": [
+    {
+      "file": "1901.04085v5.pdf",
+      "page": 1,
+      "quote": "simple question-answering pipeline consists of three main stages"
+    }
+  ]
+},
+{
+  "id": "q03",
+  "split": "dev",
+  "type": "fact",
+  "question": "By how much did the BERT re-ranker beat the previous best result on MS MARCO?",
+  "evidence": [
+    {
+      "file": "1901.04085v5.pdf",
+      "page": 1,
+      "quote": "by 27% (relative) in MRR@10"
+    }
+  ]
+},
+{
+  "id": "q04",
+  "split": "test",
+  "type": "fact",
+  "question": "How long did it take to fine-tune the re-ranker on MS MARCO?",
+  "evidence": [
+    {
+      "file": "1901.04085v5.pdf",
+      "page": 2,
+      "quote": "which takes approximately 30 hours"
+    }
+  ]
+},
+{
+  "id": "q05",
+  "split": "dev",
+  "type": "paraphrase",
+  "question": "How little training data does the re-ranker need to beat the older best system?",
+  "evidence": [
+    {
+      "file": "1901.04085v5.pdf",
+      "page": 3,
+      "quote": "trained on 100k question-passage pairs"
+    }
+  ]
+},
+{
+  "id": "q06",
+  "split": "dev",
+  "type": "fact",
+  "question": "Why is Sentence-BERT much faster than BERT for finding similar sentence pairs?",
+  "evidence": [
+    {
+      "file": "1908.10084v1.pdf",
+      "page": 1,
+      "quote": "from 65 hours with BERT / RoBERTa to about 5 seconds"
+    },
+    {
+      "file": "1908.10084v1.pdf",
+      "page": 1,
+      "quote": "49 995 000 inference computations"
+    },
+    {
+      "file": "1908.10084v1.pdf",
+      "page": 2,
+      "quote": "is reduced from 65 hours with BERT to the computation"
+    },
+    {
+      "file": "1908.10084v1.pdf",
+      "page": 8,
+      "quote": "were able to reduce the effort to about 5 seconds"
+    }
+  ]
+},
+{
+  "id": "q07",
+  "split": "dev",
+  "type": "exact",
+  "question": "Classification Objective Function",
+  "evidence": [
+    {
+      "file": "1908.10084v1.pdf",
+      "page": 3,
+      "quote": "multiply it with the trainable weight"
+    }
+  ]
+},
+{
+  "id": "q08",
+  "split": "dev",
+  "type": "paraphrase",
+  "question": "When training on labelled sentence pairs, how are the two sentence vectors joined?",
+  "evidence": [
+    {
+      "file": "1908.10084v1.pdf",
+      "page": 3,
+      "quote": "concatenate the sentence embeddings u and v with the element-wise difference"
+    }
+  ]
+},
+{
+  "id": "q09",
+  "split": "test",
+  "type": "fact",
+  "question": "Which pooling strategy does SBERT use by default?",
+  "evidence": [
+    {
+      "file": "1908.10084v1.pdf",
+      "page": 3,
+      "quote": "The default configuration is MEAN"
+    },
+    {
+      "file": "1908.10084v1.pdf",
+      "page": 4,
+      "quote": "Our default pooling strategy is MEAN"
+    }
+  ]
+},
+{
+  "id": "q10",
+  "split": "dev",
+  "type": "paraphrase",
+  "question": "What goes wrong if plain BERT outputs are compared with cosine similarity?",
+  "evidence": [
+    {
+      "file": "1908.10084v1.pdf",
+      "page": 1,
+      "quote": "this common practice yields rather bad sentence embeddings"
+    },
+    {
+      "file": "1908.10084v1.pdf",
+      "page": 4,
+      "quote": "directly using the output of BERT leads to rather poor performances"
+    },
+    {
+      "file": "1908.10084v1.pdf",
+      "page": 7,
+      "quote": "infeasible to be used with cosinesimilarity"
+    },
+    {
+      "file": "1908.10084v1.pdf",
+      "page": 8,
+      "quote": "maps sentences to a vector space that is rather unsuitable"
+    }
+  ]
+},
+{
+  "id": "q11",
+  "split": "dev",
+  "type": "fact",
+  "question": "What distance measure is used for the triplet objective in SBERT?",
+  "evidence": [
+    {
+      "file": "1908.10084v1.pdf",
+      "page": 3,
+      "quote": "As metric we use Euclidean distance"
+    }
+  ]
+},
+{
+  "id": "q12",
+  "split": "test",
+  "type": "paraphrase",
+  "question": "Which input to the training classifier matters most for good sentence vectors?",
+  "evidence": [
+    {
+      "file": "1908.10084v1.pdf",
+      "page": 8,
+      "quote": "most important component is the elementwise difference"
+    }
+  ]
+},
+{
+  "id": "q13",
+  "split": "dev",
+  "type": "exact",
+  "question": "What is smart batching?",
+  "evidence": [
+    {
+      "file": "1908.10084v1.pdf",
+      "page": 8,
+      "quote": "Sentences with similar lengths are grouped together"
+    }
+  ]
+},
+{
+  "id": "q14",
+  "split": "dev",
+  "type": "fact",
+  "question": "On which similarity dataset does SBERT do worse than Universal Sentence Encoder?",
+  "evidence": [
+    {
+      "file": "1908.10084v1.pdf",
+      "page": 4,
+      "quote": "SBERT performs worse than Universal Sentence Encoder is SICK-R"
+    }
+  ]
+},
+{
+  "id": "q15",
+  "split": "dev",
+  "type": "fact",
+  "question": "How does dense passage retrieval compare with BM25?",
+  "evidence": [
+    {
+      "file": "2004.04906v3.pdf",
+      "page": 1,
+      "quote": "our dense retriever outperforms a strong Lucene- BM25 system"
+    },
+    {
+      "file": "2004.04906v3.pdf",
+      "page": 2,
+      "quote": "65.2% vs. 42.9% in Top-5 accuracy"
+    },
+    {
+      "file": "2004.04906v3.pdf",
+      "page": 5,
+      "quote": "DPR performs consistently better than BM25"
+    },
+    {
+      "file": "2004.04906v3.pdf",
+      "page": 7,
+      "quote": "passages retrieved by these two methods differ qualitatively"
+    },
+    {
+      "file": "2004.04906v3.pdf",
+      "page": 12,
+      "quote": "two retrievers actually differ qualitatively"
+    }
+  ]
+},
+{
+  "id": "q16",
+  "split": "dev",
+  "type": "paraphrase",
+  "question": "Why can keyword matching fail when the answer uses different words from the question?",
+  "evidence": [
+    {
+      "file": "2004.04906v3.pdf",
+      "page": 1,
+      "quote": "A term-based system would have difficulty retrieving such a context"
+    }
+  ]
+},
+{
+  "id": "q17",
+  "split": "dev",
+  "type": "fact",
+  "question": "How long is each Wikipedia passage in the DPR experiments?",
+  "evidence": [
+    {
+      "file": "2004.04906v3.pdf",
+      "page": 4,
+      "quote": "disjoint text blocks of 100 words"
+    }
+  ]
+},
+{
+  "id": "q18",
+  "split": "dev",
+  "type": "fact",
+  "question": "How many passages are in the DPR Wikipedia corpus?",
+  "evidence": [
+    {
+      "file": "2004.04906v3.pdf",
+      "page": 4,
+      "quote": "21,015,324 passages"
+    }
+  ]
+},
+{
+  "id": "q19",
+  "split": "dev",
+  "type": "fact",
+  "question": "Which library does DPR use to index the passage vectors?",
+  "evidence": [
+    {
+      "file": "2004.04906v3.pdf",
+      "page": 3,
+      "quote": "index them using FAISS"
+    }
+  ]
+},
+{
+  "id": "q20",
+  "split": "dev",
+  "type": "paraphrase",
+  "question": "How can other questions in a training batch supply extra wrong examples?",
+  "evidence": [
+    {
+      "file": "2004.04906v3.pdf",
+      "page": 3,
+      "quote": "re-using gold passages from the same batch as negatives"
+    },
+    {
+      "file": "2004.04906v3.pdf",
+      "page": 6,
+      "quote": "easy and memory-efficient way to reuse the negative examples"
+    }
+  ]
+},
+{
+  "id": "q21",
+  "split": "test",
+  "type": "fact",
+  "question": "What is the size of the vectors produced by the DPR encoders?",
+  "evidence": [
+    {
+      "file": "2004.04906v3.pdf",
+      "page": 3,
+      "quote": "the output, so d = 768"
+    }
+  ]
+},
+{
+  "id": "q22",
+  "split": "dev",
+  "type": "fact",
+  "question": "How many questions per second can DPR process during retrieval?",
+  "evidence": [
+    {
+      "file": "2004.04906v3.pdf",
+      "page": 7,
+      "quote": "processing 995.0 questions per second"
+    }
+  ]
+},
+{
+  "id": "q23",
+  "split": "test",
+  "type": "paraphrase",
+  "question": "Why does the keyword method win on SQuAD?",
+  "evidence": [
+    {
+      "file": "2004.04906v3.pdf",
+      "page": 5,
+      "quote": "high lexical overlap between passages and questions"
+    }
+  ]
+},
+{
+  "id": "q24",
+  "split": "dev",
+  "type": "exact",
+  "question": "What values of b and k1 were used for BM25?",
+  "evidence": [
+    {
+      "file": "2004.04906v3.pdf",
+      "page": 5,
+      "quote": "BM25 parameters b = 0.4"
+    }
+  ]
+},
+{
+  "id": "q25",
+  "split": "dev",
+  "type": "fact",
+  "question": "How many training examples does DPR need to beat BM25?",
+  "evidence": [
+    {
+      "file": "2004.04906v3.pdf",
+      "page": 5,
+      "quote": "DPR trained using 1,000 examples already outperforms BM25"
+    },
+    {
+      "file": "2004.04906v3.pdf",
+      "page": 6,
+      "quote": "trained using only 1,000 examples already outperforms BM25"
+    }
+  ]
+},
+{
+  "id": "q26",
+  "split": "dev",
+  "type": "exact",
+  "question": "What is the difference between RAG-Sequence and RAG-Token?",
+  "evidence": [
+    {
+      "file": "2005.11401v4.pdf",
+      "page": 2,
+      "quote": "assuming the same document is responsible for all tokens"
+    },
+    {
+      "file": "2005.11401v4.pdf",
+      "page": 3,
+      "quote": "uses the same document to predict each target token"
+    },
+    {
+      "file": "2005.11401v4.pdf",
+      "page": 3,
+      "quote": "draw a different latent document for each target token"
+    }
+  ]
+},
+{
+  "id": "q27",
+  "split": "dev",
+  "type": "paraphrase",
+  "question": "What two kinds of memory does a RAG model put together?",
+  "evidence": [
+    {
+      "file": "2005.11401v4.pdf",
+      "page": 1,
+      "quote": "combine pre-trained parametric and non-parametric memory"
+    },
+    {
+      "file": "2005.11401v4.pdf",
+      "page": 2,
+      "quote": "parametric memory is a pre-trained seq2seq transformer"
+    },
+    {
+      "file": "2005.11401v4.pdf",
+      "page": 2,
+      "quote": "combining parametric and non-parametric memory with generation"
+    },
+    {
+      "file": "2005.11401v4.pdf",
+      "page": 9,
+      "quote": "access to parametric and non-parametric memory"
+    }
+  ]
+},
+{
+  "id": "q28",
+  "split": "dev",
+  "type": "fact",
+  "question": "Which model generates the text in RAG and how large is it?",
+  "evidence": [
+    {
+      "file": "2005.11401v4.pdf",
+      "page": 3,
+      "quote": "with 400M parameters"
+    },
+    {
+      "file": "2005.11401v4.pdf",
+      "page": 18,
+      "quote": "parameters from BART-large"
+    }
+  ]
+},
+{
+  "id": "q29",
+  "split": "dev",
+  "type": "paraphrase",
+  "question": "How can the system learn new facts without being trained again?",
+  "evidence": [
+    {
+      "file": "2005.11401v4.pdf",
+      "page": 7,
+      "quote": "knowledge can be easily updated at test time"
+    },
+    {
+      "file": "2005.11401v4.pdf",
+      "page": 8,
+      "quote": "simply replacing its non-parametric memory"
+    },
+    {
+      "file": "2005.11401v4.pdf",
+      "page": 9,
+      "quote": "hot-swapped to update the model without requiring any retraining"
+    }
+  ]
+},
+{
+  "id": "q30",
+  "split": "test",
+  "type": "fact",
+  "question": "Which part of the retriever stays fixed while RAG is trained?",
+  "evidence": [
+    {
+      "file": "2005.11401v4.pdf",
+      "page": 4,
+      "quote": "keep the document encoder (and index) fixed"
+    },
+    {
+      "file": "2005.11401v4.pdf",
+      "page": 18,
+      "quote": "we do not train the document encoder ourselves"
+    }
+  ]
+},
+{
+  "id": "q31",
+  "split": "dev",
+  "type": "fact",
+  "question": "How accurate is RAG on NQ when no retrieved document contains the answer?",
+  "evidence": [
+    {
+      "file": "2005.11401v4.pdf",
+      "page": 6,
+      "quote": "achieving 11.8% accuracy in such cases"
+    }
+  ]
+},
+{
+  "id": "q32",
+  "split": "test",
+  "type": "paraphrase",
+  "question": "On which task did simple word matching beat the learned retriever in RAG?",
+  "evidence": [
+    {
+      "file": "2005.11401v4.pdf",
+      "page": 7,
+      "quote": "For FEVER, BM25 performs best"
+    }
+  ]
+},
+{
+  "id": "q33",
+  "split": "dev",
+  "type": "exact",
+  "question": "What is Thorough Decoding?",
+  "evidence": [
+    {
+      "file": "2005.11401v4.pdf",
+      "page": 4,
+      "quote": "run an additional forward pass for each document z"
+    }
+  ]
+},
+{
+  "id": "q34",
+  "split": "dev",
+  "type": "fact",
+  "question": "How did human judges compare the factual accuracy of BART and RAG?",
+  "evidence": [
+    {
+      "file": "2005.11401v4.pdf",
+      "page": 6,
+      "quote": "RAG was more factual in 42.7% of cases"
+    },
+    {
+      "file": "2005.11401v4.pdf",
+      "page": 8,
+      "quote": "RAG better 42.7%"
+    },
+    {
+      "file": "2005.11401v4.pdf",
+      "page": 9,
+      "quote": "finding RAG more factual and specific"
+    }
+  ]
+},
+{
+  "id": "q35",
+  "split": "dev",
+  "type": "paraphrase",
+  "question": "What harmful uses do the RAG authors worry about?",
+  "evidence": [
+    {
+      "file": "2005.11401v4.pdf",
+      "page": 10,
+      "quote": "faked or misleading content in the news or on social media"
+    }
+  ]
+},
+{
+  "id": "q36",
+  "split": "dev",
+  "type": "fact",
+  "question": "How do I create an HNSW index with cosine distance?",
+  "evidence": [
+    {
+      "file": "pgvector.md",
+      "page": null,
+      "quote": "USING hnsw (embedding vector_cosine_ops);"
+    }
+  ]
+},
+{
+  "id": "q37",
+  "split": "dev",
+  "type": "exact",
+  "question": "What is the default value of hnsw.ef_search?",
+  "evidence": [
+    {
+      "file": "pgvector.md",
+      "page": null,
+      "quote": "dynamic candidate list for search (40 by default)"
+    },
+    {
+      "file": "pgvector.md",
+      "page": null,
+      "quote": "default `hnsw.ef_search` of 40"
+    },
+    {
+      "file": "pgvector.md",
+      "page": null,
+      "quote": "(`hnsw.ef_search`), which is 40 by default"
+    }
+  ]
+},
+{
+  "id": "q38",
+  "split": "dev",
+  "type": "paraphrase",
+  "question": "Why do I get fewer rows than expected when I filter an approximate search?",
+  "evidence": [
+    {
+      "file": "pgvector.md",
+      "page": null,
+      "quote": "filtering is applied *after* the index is scanned"
+    },
+    {
+      "file": "pgvector.md",
+      "page": null,
+      "quote": "less results due to dead tuples or filtering conditions in the query"
+    }
+  ]
+},
+{
+  "id": "q39",
+  "split": "dev",
+  "type": "paraphrase",
+  "question": "Which index type is quicker to build and needs less memory?",
+  "evidence": [
+    {
+      "file": "pgvector.md",
+      "page": null,
+      "quote": "faster build times and uses less memory than HNSW"
+    },
+    {
+      "file": "pgvector.md",
+      "page": null,
+      "quote": "but has slower build times and uses more memory"
+    }
+  ]
+},
+{
+  "id": "q40",
+  "split": "dev",
+  "type": "exact",
+  "question": "What does the <#> operator return?",
+  "evidence": [
+    {
+      "file": "pgvector.md",
+      "page": null,
+      "quote": "returns the negative inner product"
+    },
+    {
+      "file": "pgvector.md",
+      "page": null,
+      "quote": "`<#>` - (negative) inner product"
+    },
+    {
+      "file": "pgvector.md",
+      "page": null,
+      "quote": "<#> | negative inner product"
+    }
+  ]
+},
+{
+  "id": "q41",
+  "split": "test",
+  "type": "fact",
+  "question": "How many lists should I start with for an IVFFlat index?",
+  "evidence": [
+    {
+      "file": "pgvector.md",
+      "page": null,
+      "quote": "a good place to start is `rows / 1000`"
+    }
+  ]
+},
+{
+  "id": "q42",
+  "split": "dev",
+  "type": "exact",
+  "question": "What does relaxed_order do in iterative index scans?",
+  "evidence": [
+    {
+      "file": "pgvector.md",
+      "page": null,
+      "quote": "Relaxed allows results to be slightly out of order by distance"
+    }
+  ]
+},
+{
+  "id": "q43",
+  "split": "dev",
+  "type": "paraphrase",
+  "question": "How do I turn a cosine distance into a similarity score?",
+  "evidence": [
+    {
+      "file": "pgvector.md",
+      "page": null,
+      "quote": "use 1 - cosine distance"
+    }
+  ]
+},
+{
+  "id": "q44",
+  "split": "dev",
+  "type": "fact",
+  "question": "How do I combine keyword search with vector search in Postgres?",
+  "evidence": [
+    {
+      "file": "pgvector.md",
+      "page": null,
+      "quote": "plainto_tsquery('hello search')"
+    },
+    {
+      "file": "pgvector.md",
+      "page": null,
+      "quote": "Use together with Postgres [full-text search]"
+    }
+  ]
+},
+{
+  "id": "q45",
+  "split": "dev",
+  "type": "unanswerable",
+  "question": "What is the best recipe for chocolate cake?",
+  "evidence": []
+},
+{
+  "id": "q46",
+  "split": "dev",
+  "type": "unanswerable",
+  "question": "How does LoRA reduce the number of trainable parameters?",
+  "evidence": []
+},
+{
+  "id": "q47",
+  "split": "dev",
+  "type": "unanswerable",
+  "question": "How does QLoRA store model weights in 4 bits?",
+  "evidence": []
+},
+{
+  "id": "q48",
+  "split": "test",
+  "type": "unanswerable",
+  "question": "How do I create a collection in Qdrant?",
+  "evidence": []
+},
+{
+  "id": "q49",
+  "split": "dev",
+  "type": "unanswerable",
+  "question": "How much does the GPT-4 API cost per million tokens?",
+  "evidence": []
+},
+{
+  "id": "q50",
+  "split": "test",
+  "type": "unanswerable",
+  "question": "Who won the 2022 FIFA World Cup?",
+  "evidence": []
+}
+]

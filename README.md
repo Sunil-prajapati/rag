@@ -146,6 +146,37 @@ to stop. There is no login, so do not expose it to a network.
 
 Uploading a file with an existing name replaces it.
 
+## Day 6: test set
+
+| Path | Purpose |
+|---|---|
+| `eval/questions.json` | 50 questions with the passages that answer them |
+| `app/testset.py` | Loads the questions and checks every label |
+
+Each label is a file, a page and a short quote, so it stays valid when the
+chunk size changes. A question can have several labels; finding any one of
+them counts.
+
+- `dev` (40 questions): use these while improving the system.
+- `test` (10 questions): do not look at their results until the end.
+- `unanswerable` (6 questions): no passage should answer these.
+
+The labels refer to these files in `data/`, which are not in the repository:
+arXiv papers `1901.04085v5`, `1908.10084v1`, `2004.04906v3`,
+`2005.11401v4`, and the pgvector README saved as `pgvector.md`.
+
+Check the labels:
+
+```powershell
+.\.venv\Scripts\python.exe -m app.testset
+```
+
+Read the questions and quotes:
+
+```powershell
+.\.venv\Scripts\python.exe -m app.testset --show
+```
+
 ## Stop the database
 
 Your data is kept:
