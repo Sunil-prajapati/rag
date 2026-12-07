@@ -46,6 +46,28 @@ Insert and search test vectors:
 .\.venv\Scripts\python.exe -m app.test_vector
 ```
 
+## Day 2: ingestion
+
+| Path | Purpose |
+|---|---|
+| `app/loader.py` | Reads and cleans PDF and Markdown files |
+| `app/chunker.py` | Splits text: 300 words per chunk, 50 repeated |
+| `app/ingest.py` | Saves the chunks to the database |
+
+Show what would be saved, without changing the database:
+
+```powershell
+.\.venv\Scripts\python.exe -m app.ingest --preview
+```
+
+Save (safe to run again; each file is replaced, not duplicated):
+
+```powershell
+.\.venv\Scripts\python.exe -m app.ingest
+```
+
+A file you remove from `data/` stays in the database until you delete its row.
+
 ## Stop the database
 
 Your data is kept:

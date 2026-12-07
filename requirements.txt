@@ -1,4 +1,5 @@
-# Day 1 only. More packages are added when we need them.
+# Packages are added when we need them.
+pypdf             # reads text from PDF files (Day 2)
 psycopg[binary]   # talks to PostgreSQL
 pgvector          # lets Python send and receive vector values
 numpy             # holds the vectors
