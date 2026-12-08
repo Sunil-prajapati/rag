@@ -16,7 +16,8 @@ def search(question: str, top_k: int = TOP_K) -> list[dict]:
     with connect() as conn:
         # Ordering by <=> is what lets PostgreSQL use the HNSW index
         rows = conn.execute(
-            "SELECT d.file_name, c.page, c.content, c.embedding <=> %s AS distance"
+            "SELECT c.id, d.file_name, c.page, c.content,"
+            " c.embedding <=> %s AS distance"
             " FROM chunks c JOIN documents d ON d.id = c.document_id"
             " WHERE c.embedding IS NOT NULL"
             " ORDER BY distance LIMIT %s",
@@ -24,8 +25,14 @@ def search(question: str, top_k: int = TOP_K) -> list[dict]:
         ).fetchall()
     return [
         # similarity = 1 - distance, so higher means closer
-        {"file": name, "page": page, "content": content, "score": 1 - distance}
-        for name, page, content, distance in rows
+        {
+            "id": chunk_id,
+            "file": name,
+            "page": page,
+            "content": content,
+            "score": 1 - distance,
+        }
+        for chunk_id, name, page, content, distance in rows
     ]
 
 

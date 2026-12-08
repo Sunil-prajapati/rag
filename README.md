@@ -313,6 +313,38 @@ results were made before this: with the new labels hit@5 is the same for
 every setting, some MRR@5 values are slightly higher, and 400 / 60 still
 leads.
 
+## Day 10: hybrid search
+
+| Path | Purpose |
+|---|---|
+| `app/hybrid_search.py` | Merges vector and keyword results with Reciprocal Rank Fusion |
+| `app/retriever.py` | Chooses the search method the app uses |
+
+```powershell
+.\.venv\Scripts\python.exe -m app.evaluate --retriever hybrid --compare baseline
+```
+
+RRF gives a passage `1 / (60 + rank)` for each list it appears in and adds
+the parts. It uses positions only, so the two searches' different score
+scales do not matter. Each search supplies 30 candidates.
+
+| Search | hit@1 | hit@3 | hit@5 | MRR@5 |
+|---|---|---|---|---|
+| Vector | 55.6% | 86.1% | 88.9% | 0.705 |
+| Keyword | 58.3% | 83.3% | 86.1% | 0.701 |
+| **Hybrid** | 61.1% | 88.9% | 94.4% | 0.745 |
+
+- Hybrid finds `q11` and `q14`, which vector search missed, and loses
+  nothing that either method found. `q05` and `q28` are still missed.
+- Taking 10 candidates instead of 30 lowered hit@5 to 91.7%. Using k = 10
+  instead of 60 gave the same hit@5 and MRR@5 0.755, too small a gain to
+  choose it. Counting the vector list twice lowered hit@1 to 52.8%.
+- The RRF score cannot tell that there is no answer: the best score was
+  0.031 to 0.033 for answerable questions and 0.029 to 0.033 for the others.
+
+The app and the API now use hybrid search. To change it, set `SEARCH_METHOD`
+in `.env` to `vector`, `keyword` or `hybrid`.
+
 ## Stop the database
 
 Your data is kept:

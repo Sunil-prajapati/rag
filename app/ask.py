@@ -7,7 +7,7 @@ import re
 import sys
 
 from app.llm import LLMError, chat
-from app.search import search
+from app.retriever import retrieve
 
 NO_ANSWER = "I don't know based on these documents."
 
@@ -46,7 +46,7 @@ class NoPassages(Exception):
 
 def answer_question(question: str) -> dict:
     """The whole RAG flow. Used by the command line and by the API."""
-    hits = search(question)  # 1. retrieve
+    hits = retrieve(question)  # 1. retrieve
     if not hits:
         raise NoPassages("No passages found. Add documents first.")
     answer = chat(build_messages(question, hits))  # 2. augment, 3. generate

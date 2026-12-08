@@ -19,6 +19,9 @@ LLM_BASE_URL = os.getenv("LLM_BASE_URL", "http://localhost:11434").strip().rstri
 LLM_MODEL = os.getenv("LLM_MODEL", "llama3.2:3b").strip()
 OLLAMA_API_KEY = os.getenv("OLLAMA_API_KEY", "").strip()
 
+# How passages are found: "vector", "keyword" or "hybrid" (see app/retriever.py)
+SEARCH_METHOD = os.getenv("SEARCH_METHOD", "hybrid").strip().lower()
+
 DB_SETTINGS = {
     "user": os.environ["POSTGRES_USER"],
     "password": os.environ["POSTGRES_PASSWORD"],

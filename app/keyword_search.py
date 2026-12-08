@@ -25,15 +25,15 @@ def search(question: str, top_k: int = TOP_K) -> list[dict]:
         rows = conn.execute(
             "WITH q AS (SELECT replace("
             "plainto_tsquery('english', %s)::text, '&', '|')::tsquery AS query)"
-            f" SELECT d.file_name, c.page, c.content, {RANKING} AS score"
+            f" SELECT c.id, d.file_name, c.page, c.content, {RANKING} AS score"
             " FROM chunks c JOIN documents d ON d.id = c.document_id, q"
             " WHERE c.search_text @@ q.query"  # @@ means "matches"
             " ORDER BY score DESC, c.id LIMIT %s",
             (question, top_k),
         ).fetchall()
     return [
-        {"file": name, "page": page, "content": content, "score": score}
-        for name, page, content, score in rows
+        {"id": chunk_id, "file": name, "page": page, "content": content, "score": score}
+        for chunk_id, name, page, content, score in rows
     ]
 
 

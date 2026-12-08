@@ -2,6 +2,7 @@
 
 python -m app.evaluate                          score vector search
 python -m app.evaluate --retriever keyword      score keyword search
+python -m app.evaluate --retriever hybrid       score hybrid search
 python -m app.evaluate --compare baseline       also show what differs
 python -m app.evaluate --name baseline          score and save the result
 
@@ -14,13 +15,13 @@ import json
 import sys
 from datetime import date
 
-from app import keyword_search, search
+from app import hybrid_search, keyword_search
 from app.chunker import CHUNK_TOKENS, OVERLAP_TOKENS
 from app.config import EMBEDDING_MODEL, ROOT
 from app.db import connect
+from app.retriever import RETRIEVERS
 from app.testset import load, matches
 
-RETRIEVERS = {"vector": search.search, "keyword": keyword_search.search}
 TOP_K = 5
 LOOK_DEPTH = 30  # how far down to look, to see where a missed answer ended up
 RESULTS = ROOT / "eval" / "results"
@@ -158,11 +159,15 @@ def main() -> None:
             "SELECT count(DISTINCT document_id), count(*) FROM chunks"
             " WHERE embedding IS NOT NULL"
         ).fetchone()
-    method = (
-        {"embedding_model": EMBEDDING_MODEL}
-        if args.retriever == "vector"
-        else {"ranking": keyword_search.RANKING}
-    )
+    # Record the settings that affect the chosen method
+    method = {}
+    if args.retriever != "keyword":
+        method["embedding_model"] = EMBEDDING_MODEL
+    if args.retriever != "vector":
+        method["ranking"] = keyword_search.RANKING
+    if args.retriever == "hybrid":
+        method["candidates"] = hybrid_search.CANDIDATES
+        method["rrf_k"] = hybrid_search.RRF_K
     setup = {
         "date": date.today().isoformat(),
         "split": args.split,
