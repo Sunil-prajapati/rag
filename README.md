@@ -9,6 +9,10 @@ default settings.
 Built over 14 steps ("days") to learn retrieval-augmented generation, measuring
 each change before keeping it.
 
+**[Read the project guide](docs/GUIDE.md)** for the tech stack and why each tool
+was chosen, why there is no LangChain, how every part was built, and how to
+test all of it.
+
 ## How it works
 
 ```mermaid
