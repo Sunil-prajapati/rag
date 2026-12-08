@@ -28,6 +28,22 @@ def test_folders_are_removed_from_file_names():
     assert api.safe_file_name("../../etc/notes.md") == "notes.md"
 
 
+def test_the_web_page_and_its_files_are_served():
+    page = client.get("/")
+    assert page.status_code == 200
+    assert "default-src 'self'" in page.headers["content-security-policy"]
+    for name in ("app.js", "style.css"):
+        assert f"/static/{name}" in page.text
+        assert client.get(f"/static/{name}").status_code == 200
+
+
+def test_the_page_never_inserts_text_as_html():
+    # Documents and model replies are untrusted
+    script = (api.STATIC / "app.js").read_text(encoding="utf-8")
+    for risky in ("innerHTML", "outerHTML", "insertAdjacentHTML", "eval("):
+        assert risky not in script
+
+
 @pytest.mark.parametrize("question", ["", "  ", "     ", "hi", "x" * 1001])
 def test_bad_questions_are_refused(question):
     assert client.post("/ask", json={"question": question}).status_code == 422

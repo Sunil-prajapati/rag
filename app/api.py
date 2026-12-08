@@ -17,7 +17,9 @@ from typing import Annotated
 
 import psycopg
 from fastapi import FastAPI, HTTPException, UploadFile
-from fastapi.responses import JSONResponse
+from fastapi import Path as UrlPart
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, StringConstraints
 from qdrant_client.http.exceptions import ResponseHandlingException, UnexpectedResponse
 
@@ -26,6 +28,7 @@ from app.ask import NoPassages, answer_question
 from app.chunker import get_tokenizer
 from app.config import RERANK, ROOT, SEARCH_METHOD, VECTOR_STORE
 from app.db import connect
+from app.documents import delete_document
 from app.embed import embed_pending
 from app.embedder import get_model
 from app.ingest import build_chunks, save
@@ -34,8 +37,14 @@ from app.loader import SUPPORTED
 from app.logs import log
 
 DATA = ROOT / "data"
+STATIC = Path(__file__).resolve().parent / "static"  # the web page
+# The page may only load its own files, and may not be shown inside another site
+PAGE_HEADERS = {
+    "Content-Security-Policy": "default-src 'self'; frame-ancestors 'none';"
+    " base-uri 'none'"
+}
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024  # 20 MB
-upload_lock = threading.Lock()  # handle one upload at a time
+upload_lock = threading.Lock()  # one upload or delete at a time
 
 
 @asynccontextmanager
@@ -53,6 +62,12 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(title="Document Q&A (RAG)", lifespan=lifespan)
+app.mount("/static", StaticFiles(directory=STATIC), name="static")
+
+
+@app.get("/", include_in_schema=False)
+def page() -> FileResponse:
+    return FileResponse(STATIC / "index.html", headers=PAGE_HEADERS)
 
 
 class Question(BaseModel):
@@ -97,11 +112,30 @@ def health() -> dict:
 def list_documents() -> list[dict]:
     with connect() as conn:
         rows = conn.execute(
-            "SELECT d.file_name, count(c.id), count(c.embedding) FROM documents d"
-            " LEFT JOIN chunks c ON c.document_id = d.id"
+            "SELECT d.id, d.file_name, count(c.id), count(c.embedding)"
+            " FROM documents d LEFT JOIN chunks c ON c.document_id = d.id"
             " GROUP BY d.id ORDER BY d.file_name"
         ).fetchall()
-    return [{"file": f, "chunks": n, "embedded": e} for f, n, e in rows]
+    return [{"id": i, "file": f, "chunks": n, "embedded": e} for i, f, n, e in rows]
+
+
+@app.delete("/documents/{document_id}")
+def delete(document_id: Annotated[int, UrlPart(ge=1, lt=2**63)]) -> dict:
+    """Removes the document, its passages and its file in data/. No undo."""
+    with upload_lock:
+        try:
+            result = delete_document(document_id)
+        except OSError as error:
+            log.error("could not delete document %d: %s", document_id, error)
+            raise HTTPException(
+                409, "Could not delete the file. Is it open in another program?"
+            ) from None
+    if result is None:
+        raise HTTPException(404, "There is no such document")
+    log.info("deleted %s: %d chunks", result["file"], result["chunks"])
+    for warning in result["warnings"]:
+        log.warning("%s", warning)
+    return result
 
 
 def safe_file_name(name: str) -> str:

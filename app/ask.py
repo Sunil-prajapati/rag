@@ -81,6 +81,7 @@ def answer_question(question: str) -> dict:
             "file": hit["file"],
             "page": hit["page"],
             "snippet": " ".join(hit["content"].split())[:150],
+            "content": hit["content"],  # the whole passage, for checking
         }
         for number, hit in enumerate(hits, start=1)
     ]

@@ -48,8 +48,9 @@ Start the API and both databases:
 docker compose up -d --build
 ```
 
-Open http://127.0.0.1:8000/docs, add a file with `POST /upload`, then ask with
-`POST /ask`. For files you copy into `data/` yourself:
+Open http://127.0.0.1:8000 for the web page: add and delete files, ask questions
+and open the passages behind each answer. The API test page is at
+http://127.0.0.1:8000/docs. For files you copy into `data/` yourself:
 
 ```powershell
 docker compose exec app python -m app.ingest
@@ -181,7 +182,8 @@ quote by hand; the saved answers are in `eval/results/answers-test.json`.
 - No login. Keep it on your own computer.
 - On a CPU an answer takes from under a minute to a few minutes.
 - Only text is read from PDFs, so scanned pages are not searchable.
-- A file removed from `data/` stays in the database until its row is deleted.
+- Removing a file from `data/` by hand does not remove it from the app. Use the
+  Delete button.
 
 ---
 

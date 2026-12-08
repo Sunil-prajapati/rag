@@ -70,6 +70,7 @@ project's questions. Where it says no, it was chosen by judgement.
 | transformers | Counting tokens | Chunk size must be measured the way the model reads | No |
 | psycopg 3 | Talking to PostgreSQL | Plain SQL, so you can see every query. No ORM | No |
 | FastAPI + uvicorn | HTTP API | Checks input and gives a test page at `/docs` | No |
+| HTML, CSS, JavaScript | The web page | No build step, no extra packages and nothing loaded from other sites | No |
 | pytest | Tests | The usual choice for Python | No |
 | Docker Compose | Running it | Starts the app and both databases with one command | No |
 
@@ -123,6 +124,7 @@ versions.
 | `app/db.py`, `app/init_db.py` | Database connection and table creation |
 | `app/loader.py`, `app/chunker.py`, `app/ingest.py` | Ingestion |
 | `app/embedder.py`, `app/embed.py` | Embeddings |
+| `app/documents.py` | Deleting a document |
 | `app/search.py` | Vector search |
 | `app/keyword_search.py` | Keyword search |
 | `app/hybrid_search.py` | Merges the two |
@@ -131,6 +133,7 @@ versions.
 | `app/retriever.py` | Picks the search from the settings |
 | `app/llm.py`, `app/ask.py` | Prompt, model call, citation check |
 | `app/api.py`, `app/logs.py` | HTTP API and logging |
+| `app/static/` | The web page |
 | `app/testset.py`, `app/evaluate.py`, `app/answer_check.py` | Measuring quality |
 | `app/chunk_experiment.py` | Compares chunk sizes |
 | `app/test_vector.py` | A first check of pgvector |
@@ -330,6 +333,22 @@ unanswerable questions were refused. Only 2 of 6 answers cited a source.
 
 The full tables are in the [README](../README.md#results).
 
+### After Day 14: web page
+
+`app/static/` is one page served by the same app, so there is nothing extra to
+run. It lists the documents, uploads and deletes files and asks questions. Each answer shows
+its warnings and the passages the model was given, with the cited ones marked.
+
+Documents and model replies are untrusted, so the script adds them as plain text
+only, never as HTML, and the page may load only its own files. A timer runs while
+you wait. The history is not saved: reloading the page clears it, and each
+question is answered on its own, without the earlier ones.
+
+**Delete** (`DELETE /documents/{id}`) removes the passages from PostgreSQL, the
+copy in Qdrant and the file in `data/`, after a second click. It cannot be
+undone, so keep your own copy of anything you need. It is not a secure erase of
+the disk.
+
 ## 6. Set it up from zero
 
 You need Windows with Python 3.13, Git, Docker Desktop and Ollama. Run these in
@@ -420,6 +439,7 @@ tests are shown as skipped.
 | `test_answers.py` | Citations, warnings, model errors |
 | `test_api.py` | Status codes and input checks |
 | `test_answer_check.py` | The answer summary |
+| `test_documents.py` | Deleting documents |
 | `test_integration.py` | Real searches in the database (read only) |
 
 ### 7.2 Database and ingestion
@@ -546,7 +566,10 @@ $env:HF_CACHE = "$env:USERPROFILE\.cache\huggingface"
 docker compose up -d --build --wait
 ```
 
-Open http://127.0.0.1:8000/docs to try each endpoint, or use PowerShell:
+**The web page** is at http://127.0.0.1:8000. Check that it lists your
+documents, upload a small `.md` file, ask about it and open the passages.
+
+**The API** can be tried at http://127.0.0.1:8000/docs, or with PowerShell:
 
 ```powershell
 Invoke-RestMethod http://127.0.0.1:8000/health
@@ -575,18 +598,12 @@ Tuesday. When this guide was checked, the note was passage 1 but the model
 still replied that it did not know. That is a limit of the small model, not of
 the upload or the search.
 
-Remove the test file afterwards (`rag` and `ragdb` are the names in
-`.env.example`):
+Remove the test file afterwards: press **Delete** beside `my-note.md` on the web
+page, then remove your own copy:
 
 ```powershell
-docker compose exec db psql -U rag -d ragdb -c "DELETE FROM documents WHERE file_name = 'my-note.md'"
+Remove-Item my-note.md
 ```
-
-```powershell
-Remove-Item my-note.md, data\my-note.md
-```
-
-If you use Qdrant, run `app.qdrant_store` again after deleting.
 
 ### 7.7 Error handling
 
@@ -650,10 +667,27 @@ docker compose down
 
 ## 10. What is not done yet
 
+**This is not ready for production.** It suits learning, demos and personal use
+on your own computer. Before other people rely on it, it would need:
+
+| Area | What is missing |
+|---|---|
+| Answer quality | On unseen questions 4 of 8 answers were right and 2 wrong |
+| Access | No login, users or permissions: anyone who reaches it sees every document |
+| Web safety | No HTTPS, and the app does not check which website a request comes from |
+| Secrets | The example database password must be replaced |
+| Speed and load | CPU answers take up to a few minutes. Several users at once were not tested |
+| Operations | No backups, monitoring, alerts, automatic builds or database migrations |
+| Data | No roles, history of who did what, or rules for how long data is kept |
+
+Other limits:
+
+
 - Citations are often missing, and the model can answer when search has missed.
 - The 50 questions were written from the passages, on only 5 documents.
 - The `test` results are known now, so new questions are needed for a fair
   check of later changes.
-- No login, no scanned PDFs (OCR), and removing a file needs a database command.
+- No login, and no scanned PDFs (OCR) or Word files.
+- The embedding model is made for English.
 - Not tried: other embedding or language models, query rewriting, IVFFlat,
   larger data, fine-tuning, MCP.

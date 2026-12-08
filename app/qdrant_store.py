@@ -85,6 +85,16 @@ def sync() -> int:
     return len(rows)
 
 
+def remove(chunk_ids: list[int]) -> None:
+    """Delete the copies of these chunks, if there are any."""
+    if chunk_ids and client().collection_exists(QDRANT_COLLECTION):
+        client().delete(
+            QDRANT_COLLECTION,
+            points_selector=models.PointIdsList(points=chunk_ids),
+            wait=True,
+        )
+
+
 def count() -> int:
     if not client().collection_exists(QDRANT_COLLECTION):
         return 0
