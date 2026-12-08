@@ -13,23 +13,25 @@ import tempfile
 import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Annotated
 
 import psycopg
 from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field
-from qdrant_client.http.exceptions import ResponseHandlingException
+from pydantic import BaseModel, StringConstraints
+from qdrant_client.http.exceptions import ResponseHandlingException, UnexpectedResponse
 
-from app import reranker
+from app import logs, qdrant_store, reranker
 from app.ask import NoPassages, answer_question
 from app.chunker import get_tokenizer
-from app.config import RERANK, ROOT
+from app.config import RERANK, ROOT, SEARCH_METHOD, VECTOR_STORE
 from app.db import connect
 from app.embed import embed_pending
 from app.embedder import get_model
 from app.ingest import build_chunks, save
 from app.llm import LLMError
 from app.loader import SUPPORTED
+from app.logs import log
 
 DATA = ROOT / "data"
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024  # 20 MB
@@ -38,11 +40,15 @@ upload_lock = threading.Lock()  # handle one upload at a time
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    logs.setup()
     # Load the models once at startup instead of on every question
     get_tokenizer()
     get_model()
     if RERANK:
         reranker.get_model()
+    log.info(
+        "ready: store=%s method=%s rerank=%s", VECTOR_STORE, SEARCH_METHOD, RERANK
+    )
     yield
 
 
@@ -50,23 +56,41 @@ app = FastAPI(title="Document Q&A (RAG)", lifespan=lifespan)
 
 
 class Question(BaseModel):
-    question: str = Field(min_length=3, max_length=1000)
+    # Spaces are removed first, so a question of only spaces is rejected
+    question: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=3, max_length=1000)
+    ]
+
+
+def failure(status: int, detail: str, error: Exception) -> JSONResponse:
+    # The log gets the technical reason; the caller gets a short message
+    log.error("%s (%s: %s)", detail, type(error).__name__, error)
+    return JSONResponse(status_code=status, content={"detail": detail})
 
 
 @app.exception_handler(psycopg.OperationalError)
-def database_down(_request, _error):
-    return JSONResponse(
-        status_code=503,
-        content={"detail": "Cannot reach the database. Is Docker running?"},
-    )
+def database_down(_request, error):
+    return failure(503, "Cannot reach the database. Is Docker running?", error)
 
 
 @app.exception_handler(ResponseHandlingException)
-def qdrant_down(_request, _error):
-    return JSONResponse(
-        status_code=503,
-        content={"detail": "Cannot reach Qdrant. Is Docker running?"},
-    )
+def qdrant_down(_request, error):
+    return failure(503, "Cannot reach Qdrant. Is Docker running?", error)
+
+
+@app.exception_handler(UnexpectedResponse)
+def qdrant_failed(_request, error):
+    return failure(502, "Qdrant returned an error", error)
+
+
+@app.get("/health")
+def health() -> dict:
+    """Used by Docker to tell whether the app can do its job."""
+    with connect() as conn:
+        conn.execute("SELECT 1")
+    if VECTOR_STORE == "qdrant":
+        qdrant_store.client().get_collections()
+    return {"status": "ok", "store": VECTOR_STORE, "method": SEARCH_METHOD}
 
 
 @app.get("/documents")
@@ -120,6 +144,7 @@ def upload(file: UploadFile) -> dict:
         save(target, chunks)  # same steps as app.ingest ...
         embed_pending()  # ... and app.embed
 
+    log.info("uploaded %s: %d chunks, replaced=%s", name, len(chunks), replaced)
     return {"file": name, "chunks": len(chunks), "replaced": replaced}
 
 
@@ -127,8 +152,9 @@ def upload(file: UploadFile) -> dict:
 @app.post("/ask")
 def ask(body: Question) -> dict:
     try:
-        return answer_question(body.question.strip())
+        return answer_question(body.question)
     except NoPassages as error:
         raise HTTPException(409, str(error)) from None
     except LLMError as error:
+        log.error("%s", error)
         raise HTTPException(502, str(error)) from None

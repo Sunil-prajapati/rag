@@ -1,11 +1,12 @@
-# Packages are added when we need them.
-fastapi           # the HTTP API (Day 5)
-uvicorn           # the server that runs the API
-python-multipart  # lets the API receive file uploads
-pypdf             # reads text from PDF files (Day 2)
-sentence-transformers  # runs the embedding model (Day 3), installs PyTorch
-psycopg[binary]   # talks to PostgreSQL
-pgvector          # lets Python send and receive vector values
-numpy             # holds the vectors
-python-dotenv     # reads the .env file
-qdrant-client     # talks to Qdrant (Day 12)
+# Exact versions, so the same code runs the same way everywhere.
+fastapi==0.165.2             # the HTTP API (Day 5)
+uvicorn==0.56.0              # the server that runs the API
+python-multipart==0.0.34     # lets the API receive file uploads
+pypdf==7.3.0                 # reads text from PDF files (Day 2)
+sentence-transformers==6.3.0 # runs the models (Days 3 and 11), installs PyTorch
+transformers==5.26.0         # the tokenizer used for chunking
+psycopg[binary]==3.3.9       # talks to PostgreSQL
+pgvector==0.5.1              # lets Python send and receive vector values
+numpy==2.5.5                 # holds the vectors
+python-dotenv==1.2.4         # reads the .env file
+qdrant-client==1.20.0        # talks to Qdrant (Day 12)

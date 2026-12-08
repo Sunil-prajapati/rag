@@ -33,6 +33,8 @@ VECTOR_STORE = os.getenv("VECTOR_STORE", "pgvector").strip().lower()
 QDRANT_URL = os.getenv("QDRANT_URL", "http://127.0.0.1:6333").strip().rstrip("/")
 QDRANT_COLLECTION = "chunks"
 
+LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").strip().upper()
+
 DB_SETTINGS = {
     "user": os.environ["POSTGRES_USER"],
     "password": os.environ["POSTGRES_PASSWORD"],

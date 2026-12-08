@@ -5,8 +5,14 @@ python -m app.ask "Why is Sentence-BERT faster than BERT?"
 
 import re
 import sys
+import time
 
+import psycopg
+from qdrant_client.http.exceptions import ResponseHandlingException
+
+from app.config import RERANK, SEARCH_METHOD, VECTOR_STORE
 from app.llm import LLMError, chat
+from app.logs import log
 from app.retriever import retrieve
 
 NO_ANSWER = "I don't know based on these documents."
@@ -46,10 +52,23 @@ class NoPassages(Exception):
 
 def answer_question(question: str) -> dict:
     """The whole RAG flow. Used by the command line and by the API."""
+    log.debug("question: %r", question)
+    started = time.perf_counter()
     hits = retrieve(question)  # 1. retrieve
+    log.info(
+        "retrieved %d passages in %.2f s (store=%s method=%s rerank=%s): %s",
+        len(hits),
+        time.perf_counter() - started,
+        VECTOR_STORE,
+        SEARCH_METHOD,
+        RERANK,
+        ", ".join(location(hit) for hit in hits),
+    )
     if not hits:
         raise NoPassages("No passages found. Add documents first.")
+    started = time.perf_counter()
     answer = chat(build_messages(question, hits))  # 2. augment, 3. generate
+    log.info("model answered in %.1f s", time.perf_counter() - started)
 
     # Never trust the citations blindly: check them against what was sent
     cited = cited_numbers(answer)
@@ -70,6 +89,8 @@ def answer_question(question: str) -> dict:
         warnings.append(f"the answer cites sources that do not exist: {invalid}")
     if not valid and NO_ANSWER.rstrip(".") not in answer.replace("’", "'"):
         warnings.append("this answer cites no source, so do not trust it")
+    for warning in warnings:
+        log.warning("%s", warning)
 
     return {"answer": answer, "sources": sources, "warnings": warnings}
 
@@ -86,6 +107,9 @@ def main() -> None:
         result = answer_question(question)
     except (LLMError, NoPassages) as error:
         print(f"\n{error}")
+        sys.exit(1)
+    except (psycopg.OperationalError, ResponseHandlingException):
+        print("\nCannot reach the database. Is Docker running? (docker compose up -d)")
         sys.exit(1)
 
     print(f"\n{result['answer']}")

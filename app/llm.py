@@ -3,6 +3,7 @@
 Only this file knows how the LLM is called.
 """
 
+import http.client
 import json
 import urllib.error
 import urllib.request
@@ -58,10 +59,13 @@ def chat(messages: list[dict]) -> str:
         # 401 = key rejected, 402 = no credits, 404 = model not found
         detail = error.read().decode("utf-8", "replace")[:300]
         raise LLMError(f"Ollama returned error {error.code}: {detail}") from None
-    except (urllib.error.URLError, TimeoutError) as error:
+    # OSError covers refused and dropped connections and time-outs
+    except (OSError, http.client.HTTPException) as error:
         raise LLMError(
             f"Could not reach Ollama at {LLM_BASE_URL} ({error}). Is it running?"
         ) from None
+    except ValueError:
+        raise LLMError("Ollama sent a reply that is not valid JSON") from None
 
     answer = data.get("message", {}).get("content", "").strip()
     if not answer:

@@ -1,0 +1,3 @@
+-r requirements.txt
+pytest==9.2.0  # runs the tests
+httpx==0.29.0  # lets the tests call the API

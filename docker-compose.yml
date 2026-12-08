@@ -1,6 +1,48 @@
-# Runs PostgreSQL with the pgvector extension already installed, and Qdrant.
+# Runs the whole project: PostgreSQL (with pgvector), Qdrant and the API.
+#   docker compose up -d --build        everything
+#   docker compose up -d db qdrant      only the databases, to run Python yourself
 # The ${...} values are read from the .env file next to this one.
 services:
+  app:
+    build: .
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      # Containers reach each other by service name, not 127.0.0.1
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      QDRANT_URL: http://qdrant:6333
+      VECTOR_STORE: ${VECTOR_STORE:-pgvector}
+      SEARCH_METHOD: ${SEARCH_METHOD:-hybrid}
+      RERANK: ${RERANK:-false}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      # Ollama runs on your computer, outside the containers
+      LLM_BASE_URL: ${DOCKER_LLM_BASE_URL:-http://host.docker.internal:11434}
+      LLM_MODEL: ${LLM_MODEL:-llama3.2:3b}
+      # 1 = use only the models already downloaded
+      HF_HUB_OFFLINE: ${HF_HUB_OFFLINE:-0}
+    ports:
+      # There is no login, so only this computer may reach the API
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./data:/srv/data
+      # Keeps downloaded models. Set HF_CACHE to a folder to reuse your own.
+      - ${HF_CACHE:-hf_cache}:/home/app/.cache/huggingface
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      db:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
   db:
     image: pgvector/pgvector:pg17
     environment:
@@ -39,3 +81,4 @@ services:
 volumes:
   pgdata:
   qdrant_data:
+  hf_cache:

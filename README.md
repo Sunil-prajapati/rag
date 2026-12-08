@@ -430,6 +430,70 @@ dashboard is at http://127.0.0.1:6333/dashboard.
   them, and neither has to rely on its approximate index much. This test set
   cannot say which is better at large scale.
 
+## Day 13: run it all, logs, errors and tests
+
+| Path | Purpose |
+|---|---|
+| `Dockerfile`, `.dockerignore` | The API as a container; `.env` and `data/` stay out of the image |
+| `app/logs.py` | Logs timings, the passages used, warnings and errors |
+| `tests/` | Automated tests |
+
+### Everything with one command
+
+Needs Docker Desktop and, on your computer, Ollama with the model downloaded:
+
+```powershell
+docker compose up -d --build
+```
+
+Then open http://127.0.0.1:8000/docs. The first build downloads several
+hundred MB and the image is about 2 GB. The first start also downloads the
+embedding model into a Docker volume. To reuse the models you already have,
+set this before starting:
+
+```powershell
+$env:HF_CACHE = "$env:USERPROFILE\.cache\huggingface"
+```
+
+Watch the logs, and stop:
+
+```powershell
+docker compose logs -f app
+```
+
+```powershell
+docker compose down
+```
+
+The container uses port 8000, so stop it before running `uvicorn` yourself.
+To start only the databases: `docker compose up -d db qdrant`.
+
+### Errors
+
+| Situation | API answer |
+|---|---|
+| Bad file name or unreadable file | 400 |
+| Question too short, too long or only spaces | 422 |
+| Nothing ingested yet | 409 |
+| Ollama unreachable or returns an error | 502 |
+| PostgreSQL or Qdrant unreachable | 503 |
+
+`GET /health` reports whether the app can reach what it needs.
+
+### Tests
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+```
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest
+```
+
+Most tests need no database or language model (the chunking tests use the
+tokenizer). The `integration` tests only read from the database and are
+skipped when it is not running.
+
 ## Stop the database
 
 Your data is kept:

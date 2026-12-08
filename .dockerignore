@@ -1,0 +1,7 @@
+# Send nothing to the image except what is listed here, so that .env, your
+# documents and the local Python environment can never end up inside it.
+*
+!app/
+!db/
+!requirements.txt
+**/__pycache__
