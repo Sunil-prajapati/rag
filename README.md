@@ -384,6 +384,52 @@ Hybrid search alone takes under 0.1 s. Set `RERANK=true` in `.env` to use it.
 A label for `q15` was added after reading the re-ranked results. The vector,
 keyword and hybrid scores did not change.
 
+## Day 12: Qdrant
+
+| Path | Purpose |
+|---|---|
+| `docker-compose.yml` | Now starts Qdrant too, on 127.0.0.1:6333 |
+| `app/qdrant_store.py` | Copies the chunks to Qdrant and searches there |
+
+PostgreSQL stays the place where documents and chunks are saved. Qdrant holds
+a copy of the chunks with two vectors each: the same embedding as pgvector,
+and a sparse vector for BM25 keyword search that the Qdrant server builds.
+
+Start it, then copy the chunks:
+
+```powershell
+docker compose up -d
+```
+
+```powershell
+.\.venv\Scripts\python.exe -m app.qdrant_store
+```
+
+To make the app search in Qdrant, set `VECTOR_STORE=qdrant` in `.env`. After
+that, `app.embed` and uploads copy new chunks across by themselves. The
+dashboard is at http://127.0.0.1:6333/dashboard.
+
+```powershell
+.\.venv\Scripts\python.exe -m app.evaluate --store qdrant --retriever hybrid --compare hybrid
+```
+
+| Search | Engine | hit@1 | hit@3 | hit@5 | MRR@5 |
+|---|---|---|---|---|---|
+| Vector | pgvector | 55.6% | 86.1% | 88.9% | 0.705 |
+| Vector | Qdrant | 55.6% | 86.1% | 88.9% | 0.705 |
+| Keyword | PostgreSQL `ts_rank` | 58.3% | 83.3% | 86.1% | 0.701 |
+| Keyword | Qdrant BM25 | 55.6% | 80.6% | 88.9% | 0.686 |
+| Hybrid | PostgreSQL | 61.1% | 88.9% | 94.4% | 0.745 |
+| Hybrid | Qdrant | 52.8% | 88.9% | 94.4% | 0.713 |
+
+- With the same embeddings, vector search returned the same top 5 chunks in
+  the same order for all 40 `dev` questions.
+- Hybrid reaches the same hit@5 on both. PostgreSQL puts the correct passage
+  first for 3 more questions, a small difference on this test set.
+- With 188 chunks both engines are fast enough that speed does not separate
+  them, and neither has to rely on its approximate index much. This test set
+  cannot say which is better at large scale.
+
 ## Stop the database
 
 Your data is kept:

@@ -18,6 +18,7 @@ import psycopg
 from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
+from qdrant_client.http.exceptions import ResponseHandlingException
 
 from app import reranker
 from app.ask import NoPassages, answer_question
@@ -57,6 +58,14 @@ def database_down(_request, _error):
     return JSONResponse(
         status_code=503,
         content={"detail": "Cannot reach the database. Is Docker running?"},
+    )
+
+
+@app.exception_handler(ResponseHandlingException)
+def qdrant_down(_request, _error):
+    return JSONResponse(
+        status_code=503,
+        content={"detail": "Cannot reach Qdrant. Is Docker running?"},
     )
 
 

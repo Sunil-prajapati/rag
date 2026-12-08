@@ -5,6 +5,8 @@ Run it after ingestion: python -m app.embed
 
 import time
 
+from app import qdrant_store
+from app.config import VECTOR_STORE
 from app.db import connect
 from app.embedder import embed_passages, is_too_long
 
@@ -32,6 +34,10 @@ def embed_pending() -> int:
                 )
             conn.commit()  # if stopped, the next run continues from here
             print(f"{first + len(batch)} / {len(rows)}")
+
+    # Also when nothing was new: re-ingesting removes chunks Qdrant still has
+    if VECTOR_STORE == "qdrant":
+        print(f"Copied {qdrant_store.sync()} chunks to Qdrant")
 
     return len(rows)
 

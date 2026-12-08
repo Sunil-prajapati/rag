@@ -27,6 +27,12 @@ SEARCH_METHOD = os.getenv("SEARCH_METHOD", "hybrid").strip().lower()
 RERANKER_MODEL = "BAAI/bge-reranker-base"
 RERANK = os.getenv("RERANK", "false").strip().lower() in ("1", "true", "yes")
 
+# Which engine does the searching: "pgvector" or "qdrant". Documents and chunks
+# are always saved in PostgreSQL; Qdrant holds a copy (see app/qdrant_store.py).
+VECTOR_STORE = os.getenv("VECTOR_STORE", "pgvector").strip().lower()
+QDRANT_URL = os.getenv("QDRANT_URL", "http://127.0.0.1:6333").strip().rstrip("/")
+QDRANT_COLLECTION = "chunks"
+
 DB_SETTINGS = {
     "user": os.environ["POSTGRES_USER"],
     "password": os.environ["POSTGRES_PASSWORD"],

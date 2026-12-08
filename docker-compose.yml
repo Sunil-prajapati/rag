@@ -1,4 +1,4 @@
-# Runs PostgreSQL with the pgvector extension already installed.
+# Runs PostgreSQL with the pgvector extension already installed, and Qdrant.
 # The ${...} values are read from the .env file next to this one.
 services:
   db:
@@ -19,5 +19,23 @@ services:
       timeout: 5s
       retries: 10
 
+  # A second search engine, used when VECTOR_STORE=qdrant
+  qdrant:
+    image: qdrant/qdrant:v1.20.3
+    environment:
+      QDRANT__TELEMETRY_DISABLED: "true"
+    ports:
+      # Dashboard: http://127.0.0.1:6333/dashboard
+      - "127.0.0.1:6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      # The image has no curl, so just check that the port answers
+      test: ["CMD", "bash", "-c", ":> /dev/tcp/127.0.0.1/6333"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
 volumes:
   pgdata:
+  qdrant_data:
