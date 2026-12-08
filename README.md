@@ -1,6 +1,191 @@
 # Document Q&A assistant (RAG)
 
-## What is in this folder
+Ask questions about your own PDF and Markdown files. Each answer comes with the
+passages the model was given (file, and page for PDFs) and the ones it cited.
+The model is told to say "I don't know based on these documents." when the
+passages do not answer the question. Everything runs on one computer with the
+default settings.
+
+Built over 14 steps ("days") to learn retrieval-augmented generation, measuring
+each change before keeping it.
+
+## How it works
+
+```mermaid
+flowchart LR
+    F[PDF and Markdown files] --> C[Chunks<br/>400 tokens, 60 overlap]
+    C --> E[Embeddings<br/>bge-small-en-v1.5]
+    E --> DB[(PostgreSQL + pgvector<br/>or Qdrant)]
+    Q[Question] --> V[Vector search]
+    Q --> K[Keyword search]
+    DB --> V
+    DB --> K
+    V --> R[Reciprocal Rank Fusion]
+    K --> R
+    R --> RR[Re-ranker<br/>off by default]
+    RR --> L[llama3.2:3b in Ollama]
+    L --> A[Answer with file and page]
+```
+
+## Quick start
+
+You need Docker Desktop (running) and Ollama with the model downloaded
+(`ollama pull llama3.2:3b`).
+
+Create the settings file, only if you do not have a `.env` yet:
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Start the API and both databases:
+
+```powershell
+docker compose up -d --build
+```
+
+Open http://127.0.0.1:8000/docs, add a file with `POST /upload`, then ask with
+`POST /ask`. For files you copy into `data/` yourself:
+
+```powershell
+docker compose exec app python -m app.ingest
+```
+
+```powershell
+docker compose exec app python -m app.embed
+```
+
+## Demo
+
+Ask from PowerShell:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8000/ask -Method Post -ContentType application/json -Body '{"question": "How many lists should I start with for an IVFFlat index?"}' | ConvertTo-Json -Depth 5
+```
+
+The reply has `answer`, `sources` (cited by the model), `passages` (everything
+it was given) and `warnings`. Real answers from `llama3.2:3b`:
+
+| Question | Answer | What happened |
+|---|---|---|
+| How many lists should I start with for an IVFFlat index? | "a good place to start is `rows / 1000` for up to 1M rows and `sqrt(rows)` for over 1M rows. [1]" | Right, and cited `pgvector.md` |
+| Who won the 2022 FIFA World Cup? | "I don't know based on these documents." | Right: not in the documents |
+| How long did it take to fine-tune the re-ranker on MS MARCO? | "...the re-ranker was trained for 400k steps." | Wrong: the paper says about 30 hours. Flagged as citing no source |
+
+Asked a second time, through the API, the first question got the same facts but
+no citation. The warning appeared, and `passages` still showed `pgvector.md`.
+
+## Settings
+
+Set these in `.env`, then restart the app.
+
+| Setting | Default | Other values |
+|---|---|---|
+| `VECTOR_STORE` | `pgvector` | `qdrant` (run `python -m app.qdrant_store` once) |
+| `SEARCH_METHOD` | `hybrid` | `vector`, `keyword` |
+| `RERANK` | `false` | `true` (about 1.1 GB model, a few seconds per question) |
+| `LLM_BASE_URL`, `LLM_MODEL` | local Ollama, `llama3.2:3b` | see Day 4 |
+
+With Docker Compose, the app's model address is `DOCKER_LLM_BASE_URL` instead
+of `LLM_BASE_URL`.
+
+## Results
+
+How often a correct passage is among the results, using the same 188 chunks.
+**hit@5** is the one that matters most, because the model receives 5 passages.
+
+### Practice questions (`dev`, 36 answerable)
+
+These were used to make choices.
+
+| Search | hit@1 | hit@3 | hit@5 | MRR@5 |
+|---|---|---|---|---|
+| Vector | 55.6% | 86.1% | 88.9% | 0.705 |
+| Keyword | 58.3% | 83.3% | 86.1% | 0.701 |
+| **Hybrid (default)** | 61.1% | 88.9% | 94.4% | 0.745 |
+| Hybrid + re-ranker | 69.4% | 86.1% | 91.7% | 0.786 |
+| Hybrid in Qdrant | 52.8% | 88.9% | 94.4% | 0.713 |
+
+### Held-out questions (`test`, 8 answerable)
+
+Run once, after every choice was made. Nothing was changed afterwards.
+
+| Search | hit@1 | hit@3 | hit@5 | MRR@5 |
+|---|---|---|---|---|
+| Vector | 25.0% | 62.5% | 75.0% | 0.406 |
+| Keyword | 37.5% | 50.0% | 62.5% | 0.442 |
+| **Hybrid (default)** | 50.0% | 62.5% | 62.5% | 0.562 |
+| Hybrid + re-ranker | 37.5% | 50.0% | 75.0% | 0.494 |
+| Hybrid in Qdrant | 37.5% | 62.5% | 75.0% | 0.525 |
+
+What this says:
+
+- **Expect the lower numbers.** The default found a correct passage for 5 of 8
+  new questions (62.5%), against 94.4% on the practice questions.
+- Likely reasons for the gap: the settings were chosen on the practice
+  questions, and missing labels were added to those but not to the held-out
+  ones. How much each one matters was not measured.
+- Hybrid still ranked best (hit@1, MRR@5), but vector search alone found one
+  more question in its top 5. With 8 questions, one question is 12.5 points, so
+  these rows cannot be told apart reliably.
+- None of these five searches put a correct passage for `q23` ("Why does the
+  keyword method win on SQuAD?") in the top 5.
+
+### Answers on the held-out questions
+
+Default search and `llama3.2:3b`. Each answer was compared with the labelled
+quote by hand; the saved answers are in `eval/results/answers-test.json`.
+
+| 8 answerable questions | Count |
+|---|---|
+| Right answer | 4 |
+| Wrong answer | 2 |
+| "I don't know" | 2 |
+
+- The correct passage was retrieved for 5 questions. The model answered 4 of
+  them correctly and said it did not know for the fifth.
+- For the other 3, it said it did not know once and **gave a wrong answer
+  twice**.
+- Both questions with no answer in the documents got "I don't know".
+- **Citations are weak:** only 2 of the 6 answers cited a source. The other 4,
+  two right and two wrong, were flagged "cites no source".
+
+## What was learned
+
+- Both wrong answers came when retrieval had missed: the model answered anyway.
+  Finding the passage and writing the answer have to be checked separately.
+- Telling a small model to cite is not enough; the code has to check.
+- Hybrid search helped on the practice questions: keyword and vector search
+  miss different things. The held-out questions are too few to confirm it.
+- Chunk overlap mattered: 400 tokens with none was clearly the worst setting.
+- A re-ranker is not a free win: it improved the order on practice questions
+  but lowered hit@5 there and added seconds.
+- pgvector and Qdrant returned the same vector results for the same
+  embeddings. At this size the choice is about operations, not quality.
+- The test set needs care: unlabeled correct passages and quotes cut by chunk
+  edges both made the system look worse than it was.
+
+## Limits
+
+- 50 questions, written from the passages themselves, on 5 documents.
+- The `test` results are now known, so they are no longer a fair check for
+  later improvements. That needs new questions.
+- The model often leaves out citations, even for the same question and
+  settings that produced one before.
+- A citation shows which passage the model pointed to, not that the passage
+  supports the claim.
+- No login. Keep it on your own computer.
+- On a CPU an answer takes from under a minute to a few minutes.
+- Only text is read from PDFs, so scanned pages are not searchable.
+- A file removed from `data/` stays in the database until its row is deleted.
+
+---
+
+# How it was built, step by step
+
+The scores in these sections are for the practice questions.
+
+## The first files
 
 | Path | Purpose |
 |---|---|
@@ -133,7 +318,7 @@ To use Ollama's cloud instead (needs usage credits), set
 |---|---|
 | `GET /documents` | Lists the files and their chunk counts |
 | `POST /upload` | Saves a `.pdf` or `.md` file to `data/`, then ingests and embeds it |
-| `POST /ask` | Returns the answer, its sources and any warnings |
+| `POST /ask` | Returns the answer, cited sources, all passages used and any warnings |
 
 Start the API (needs the database and Ollama running):
 
@@ -493,6 +678,26 @@ To start only the databases: `docker compose up -d db qdrant`.
 Most tests need no database or language model (the chunking tests use the
 tokenizer). The `integration` tests only read from the database and are
 skipped when it is not running.
+
+## Day 14: final results
+
+| Path | Purpose |
+|---|---|
+| `app/answer_check.py` | Records the answers, citations and "I don't know" replies |
+
+The held-out retrieval scores came from commands like this one:
+
+```powershell
+.\.venv\Scripts\python.exe -m app.evaluate --split test --retriever hybrid
+```
+
+The answers (uses the model, several minutes):
+
+```powershell
+.\.venv\Scripts\python.exe -m app.answer_check --split test
+```
+
+Use `--split dev` while improving the system.
 
 ## Stop the database
 

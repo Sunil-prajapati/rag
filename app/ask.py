@@ -73,15 +73,18 @@ def answer_question(question: str) -> dict:
     # Never trust the citations blindly: check them against what was sent
     cited = cited_numbers(answer)
     valid = [n for n in cited if 1 <= n <= len(hits)]
-    sources = [
+    # Everything the model was given, so there is always a file and page to
+    # check, even when a small model forgets to cite
+    passages = [
         {
             "number": number,
-            "file": hits[number - 1]["file"],
-            "page": hits[number - 1]["page"],
-            "snippet": " ".join(hits[number - 1]["content"].split())[:150],
+            "file": hit["file"],
+            "page": hit["page"],
+            "snippet": " ".join(hit["content"].split())[:150],
         }
-        for number in valid
+        for number, hit in enumerate(hits, start=1)
     ]
+    sources = [passages[number - 1] for number in valid]  # only the cited ones
 
     warnings = []
     invalid = [n for n in cited if n not in valid]
@@ -92,7 +95,19 @@ def answer_question(question: str) -> dict:
     for warning in warnings:
         log.warning("%s", warning)
 
-    return {"answer": answer, "sources": sources, "warnings": warnings}
+    return {
+        "answer": answer,
+        "sources": sources,
+        "passages": passages,
+        "warnings": warnings,
+    }
+
+
+def print_passages(title: str, passages: list[dict]) -> None:
+    print(f"\n{title}")
+    for passage in passages:
+        where = location(passage)
+        print(f"  [{passage['number']}] {where}\n      {passage['snippet']}...")
 
 
 def main() -> None:
@@ -114,10 +129,9 @@ def main() -> None:
 
     print(f"\n{result['answer']}")
     if result["sources"]:
-        print("\nSources:")
-        for source in result["sources"]:
-            where = location(source)
-            print(f"  [{source['number']}] {where}\n      {source['snippet']}...")
+        print_passages("Sources:", result["sources"])
+    elif result["warnings"]:
+        print_passages("Nothing was cited. Passages the model was given:", result["passages"])
     for warning in result["warnings"]:
         print(f"\nwarning: {warning}")
 

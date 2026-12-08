@@ -1,0 +1,103 @@
+{
+  "setup": {
+    "date": "2026-12-08",
+    "split": "test",
+    "store": "pgvector",
+    "retriever": "keyword",
+    "ranking": "ts_rank(c.search_text, q.query)",
+    "chunk_tokens": 400,
+    "overlap_tokens": 60,
+    "documents": 5,
+    "chunks": 188
+  },
+  "questions": 8,
+  "hit@1": 0.375,
+  "hit@3": 0.5,
+  "hit@5": 0.625,
+  "mrr@5": 0.442,
+  "by_type": {
+    "fact": {
+      "questions": 5,
+      "hit@5": 0.6,
+      "mrr@5": 0.44
+    },
+    "paraphrase": {
+      "questions": 3,
+      "hit@5": 0.667,
+      "mrr@5": 0.444
+    }
+  },
+  "rows": [
+    {
+      "id": "q04",
+      "type": "fact",
+      "question": "How long did it take to fine-tune the re-ranker on MS MARCO?",
+      "rank": 12,
+      "top_score": 0.058
+    },
+    {
+      "id": "q09",
+      "type": "fact",
+      "question": "Which pooling strategy does SBERT use by default?",
+      "rank": 1,
+      "top_score": 0.082
+    },
+    {
+      "id": "q12",
+      "type": "paraphrase",
+      "question": "Which input to the training classifier matters most for good sentence vectors?",
+      "rank": 3,
+      "top_score": 0.045
+    },
+    {
+      "id": "q21",
+      "type": "fact",
+      "question": "What is the size of the vectors produced by the DPR encoders?",
+      "rank": 5,
+      "top_score": 0.056
+    },
+    {
+      "id": "q23",
+      "type": "paraphrase",
+      "question": "Why does the keyword method win on SQuAD?",
+      "rank": null,
+      "top_score": 0.037
+    },
+    {
+      "id": "q30",
+      "type": "fact",
+      "question": "Which part of the retriever stays fixed while RAG is trained?",
+      "rank": 20,
+      "top_score": 0.054
+    },
+    {
+      "id": "q32",
+      "type": "paraphrase",
+      "question": "On which task did simple word matching beat the learned retriever in RAG?",
+      "rank": 1,
+      "top_score": 0.052
+    },
+    {
+      "id": "q41",
+      "type": "fact",
+      "question": "How many lists should I start with for an IVFFlat index?",
+      "rank": 1,
+      "top_score": 0.07
+    },
+    {
+      "id": "q48",
+      "type": "unanswerable",
+      "question": "How do I create a collection in Qdrant?",
+      "rank": null,
+      "top_score": 0.041
+    },
+    {
+      "id": "q50",
+      "type": "unanswerable",
+      "question": "Who won the 2022 FIFA World Cup?",
+      "rank": null,
+      "top_score": 0.024
+    }
+  ],
+  "seconds_per_question": 0.05
+}

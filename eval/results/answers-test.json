@@ -1,0 +1,163 @@
+{
+  "setup": {
+    "date": "2026-12-08",
+    "split": "test",
+    "model": "llama3.2:3b",
+    "store": "pgvector",
+    "retriever": "hybrid",
+    "rerank": false
+  },
+  "summary": {
+    "answerable": 8,
+    "correct_passage_retrieved": 5,
+    "cited_a_correct_passage": 2,
+    "wrongly_said_unknown": 2,
+    "unanswerable": 2,
+    "correctly_said_unknown": 2,
+    "with_warnings": 4
+  },
+  "rows": [
+    {
+      "id": "q04",
+      "type": "fact",
+      "question": "How long did it take to fine-tune the re-ranker on MS MARCO?",
+      "answer": "According to the text, the re-ranker was trained for 400k steps.",
+      "cited": [],
+      "correct_passages": [],
+      "cited_correct": false,
+      "said_unknown": false,
+      "warnings": [
+        "this answer cites no source, so do not trust it"
+      ],
+      "seconds": 57
+    },
+    {
+      "id": "q09",
+      "type": "fact",
+      "question": "Which pooling strategy does SBERT use by default?",
+      "answer": "The default pooling strategy used by SBERT is the MEAN strategy. [1]",
+      "cited": [
+        1
+      ],
+      "correct_passages": [
+        1
+      ],
+      "cited_correct": true,
+      "said_unknown": false,
+      "warnings": [],
+      "seconds": 40
+    },
+    {
+      "id": "q12",
+      "type": "paraphrase",
+      "question": "Which input to the training classifier matters most for good sentence vectors?",
+      "answer": "According to the text, the most important component is the element-wise difference |u − v|.",
+      "cited": [],
+      "correct_passages": [
+        2
+      ],
+      "cited_correct": false,
+      "said_unknown": false,
+      "warnings": [
+        "this answer cites no source, so do not trust it"
+      ],
+      "seconds": 44
+    },
+    {
+      "id": "q21",
+      "type": "fact",
+      "question": "What is the size of the vectors produced by the DPR encoders?",
+      "answer": "The size of the vectors produced by the DPR encoders is 768.",
+      "cited": [],
+      "correct_passages": [
+        1
+      ],
+      "cited_correct": false,
+      "said_unknown": false,
+      "warnings": [
+        "this answer cites no source, so do not trust it"
+      ],
+      "seconds": 42
+    },
+    {
+      "id": "q23",
+      "type": "paraphrase",
+      "question": "Why does the keyword method win on SQuAD?",
+      "answer": "I don't know based on these documents.",
+      "cited": [],
+      "correct_passages": [],
+      "cited_correct": false,
+      "said_unknown": true,
+      "warnings": [],
+      "seconds": 48
+    },
+    {
+      "id": "q30",
+      "type": "fact",
+      "question": "Which part of the retriever stays fixed while RAG is trained?",
+      "answer": "According to the text, the retriever is frozen during training for retrieval ablations, as shown in Table 6.",
+      "cited": [],
+      "correct_passages": [],
+      "cited_correct": false,
+      "said_unknown": false,
+      "warnings": [
+        "this answer cites no source, so do not trust it"
+      ],
+      "seconds": 49
+    },
+    {
+      "id": "q32",
+      "type": "paraphrase",
+      "question": "On which task did simple word matching beat the learned retriever in RAG?",
+      "answer": "I don't know based on these documents.",
+      "cited": [],
+      "correct_passages": [
+        1
+      ],
+      "cited_correct": false,
+      "said_unknown": true,
+      "warnings": [],
+      "seconds": 35
+    },
+    {
+      "id": "q41",
+      "type": "fact",
+      "question": "How many lists should I start with for an IVFFlat index?",
+      "answer": "For an IVFFlat index, a good place to start is `rows / 1000` for up to 1M rows and `sqrt(rows)` for over 1M rows. [1]",
+      "cited": [
+        1
+      ],
+      "correct_passages": [
+        1
+      ],
+      "cited_correct": true,
+      "said_unknown": false,
+      "warnings": [],
+      "seconds": 48
+    },
+    {
+      "id": "q48",
+      "type": "unanswerable",
+      "question": "How do I create a collection in Qdrant?",
+      "answer": "I don't know based on these documents.",
+      "cited": [],
+      "correct_passages": [],
+      "cited_correct": false,
+      "said_unknown": true,
+      "warnings": [],
+      "seconds": 33
+    },
+    {
+      "id": "q50",
+      "type": "unanswerable",
+      "question": "Who won the 2022 FIFA World Cup?",
+      "answer": "I don't know based on these documents.",
+      "cited": [],
+      "correct_passages": [],
+      "cited_correct": false,
+      "said_unknown": true,
+      "warnings": [],
+      "seconds": 48
+    }
+  ]
+}

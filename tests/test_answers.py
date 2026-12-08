@@ -35,6 +35,15 @@ def test_an_answer_without_citation_is_flagged(monkeypatch):
     assert answer(monkeypatch, ask.NO_ANSWER)["warnings"] == []
 
 
+def test_passages_are_listed_even_without_a_citation(monkeypatch):
+    result = answer(monkeypatch, "Just trust me.")
+    assert result["sources"] == []
+    assert [(p["number"], p["file"], p["page"]) for p in result["passages"]] == [
+        (1, "a.pdf", 3),
+        (2, "b.md", None),
+    ]
+
+
 def test_no_passages_is_an_error(monkeypatch):
     with pytest.raises(ask.NoPassages):
         answer(monkeypatch, "unused", hits=[])
