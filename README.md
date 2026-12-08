@@ -345,6 +345,45 @@ scales do not matter. Each search supplies 30 candidates.
 The app and the API now use hybrid search. To change it, set `SEARCH_METHOD`
 in `.env` to `vector`, `keyword` or `hybrid`.
 
+## Day 11: re-ranker
+
+| Path | Purpose |
+|---|---|
+| `app/reranker.py` | Reorders search results with `bge-reranker-base` |
+
+The re-ranker (a cross-encoder) reads the question and a passage together, so
+it judges the pair better than two separate vectors can, but it is slow. The
+first run downloads about 1.1 GB.
+
+```powershell
+.\.venv\Scripts\python.exe -m app.evaluate --retriever hybrid --rerank --compare hybrid
+```
+
+| Search | Candidates | hit@1 | hit@3 | hit@5 | MRR@5 | Re-rank time |
+|---|---|---|---|---|---|---|
+| Hybrid, no re-ranker | | 61.1% | 88.9% | **94.4%** | 0.745 | none |
+| Hybrid + re-ranker | 10 | 69.4% | 86.1% | 91.7% | 0.786 | 3.7 s |
+| Hybrid + re-ranker | 20 | 69.4% | 88.9% | 88.9% | 0.787 | 7.3 s |
+| Hybrid + re-ranker | 30 | 66.7% | 88.9% | 88.9% | 0.764 | 11.0 s |
+| Vector + re-ranker | 30 | 69.4% | 88.9% | 88.9% | 0.787 | 11.0 s |
+
+**Decision: the re-ranker is off by default.** It puts the correct passage
+first more often (hit@1 and MRR@5 rise), but on hybrid results it lowers
+hit@5, which is what the LLM receives, and adds seconds to every question.
+Hybrid search alone takes under 0.1 s. Set `RERANK=true` in `.env` to use it.
+
+- With 10 candidates it did as well as with 30 or better, at a third of the
+  time, so `CANDIDATES` is 10.
+- Compared with plain vector search (hit@1 55.6%, MRR@5 0.705), re-ranking is
+  a clear gain in ordering.
+- The re-ranker's best score was at most 0.013 for the 4 unanswerable `dev`
+  questions, which a score cutoff might use. 4 questions are too few to set
+  one.
+- No question and passage pair was longer than the re-ranker's 512 tokens.
+
+A label for `q15` was added after reading the re-ranked results. The vector,
+keyword and hybrid scores did not change.
+
 ## Stop the database
 
 Your data is kept:

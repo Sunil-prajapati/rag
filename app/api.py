@@ -19,9 +19,10 @@ from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from app import reranker
 from app.ask import NoPassages, answer_question
 from app.chunker import get_tokenizer
-from app.config import ROOT
+from app.config import RERANK, ROOT
 from app.db import connect
 from app.embed import embed_pending
 from app.embedder import get_model
@@ -39,6 +40,8 @@ async def lifespan(_app: FastAPI):
     # Load the models once at startup instead of on every question
     get_tokenizer()
     get_model()
+    if RERANK:
+        reranker.get_model()
     yield
 
 

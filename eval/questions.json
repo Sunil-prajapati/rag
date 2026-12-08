@@ -246,6 +246,11 @@
       "file": "2004.04906v3.pdf",
       "page": 12,
       "quote": "two retrievers actually differ qualitatively"
+    },
+    {
+      "file": "2004.04906v3.pdf",
+      "page": 5,
+      "quote": "DPR trained using 1,000 examples already outperforms BM25"
     }
   ]
 },

@@ -3,6 +3,7 @@
 python -m app.evaluate                          score vector search
 python -m app.evaluate --retriever keyword      score keyword search
 python -m app.evaluate --retriever hybrid       score hybrid search
+python -m app.evaluate --retriever hybrid --rerank   also re-rank (slow)
 python -m app.evaluate --compare baseline       also show what differs
 python -m app.evaluate --name baseline          score and save the result
 
@@ -13,13 +14,14 @@ MRR@k : average of 1/rank of the first correct passage (0 if not in top k)
 import argparse
 import json
 import sys
+import time
 from datetime import date
 
-from app import hybrid_search, keyword_search
+from app import hybrid_search, keyword_search, reranker
 from app.chunker import CHUNK_TOKENS, OVERLAP_TOKENS
-from app.config import EMBEDDING_MODEL, ROOT
+from app.config import EMBEDDING_MODEL, RERANKER_MODEL, ROOT
 from app.db import connect
-from app.retriever import RETRIEVERS
+from app.retriever import RETRIEVERS, build
 from app.testset import load, matches
 
 TOP_K = 5
@@ -97,7 +99,7 @@ def report(result: dict) -> None:
     for r in result["rows"]:
         if r["type"] == "unanswerable" or (r["rank"] and r["rank"] <= TOP_K):
             continue
-        where = f"rank {r['rank']}" if r["rank"] else f"not in top {LOOK_DEPTH}"
+        where = f"rank {r['rank']}" if r["rank"] else "not among the results"
         print(f"  {r['id']} ({where}) {r['question']}")
 
     # Can the similarity score alone tell that there is no answer?
@@ -134,6 +136,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Score retrieval on the test set")
     parser.add_argument("--split", choices=["dev", "test"], default="dev")
     parser.add_argument("--retriever", choices=RETRIEVERS, default="vector")
+    parser.add_argument("--rerank", action="store_true", help="re-rank the results")
     parser.add_argument("--compare", help="a saved result to compare with")
     parser.add_argument("--name", help="save the result as eval/results/NAME.json")
     args = parser.parse_args()
@@ -168,6 +171,9 @@ def main() -> None:
     if args.retriever == "hybrid":
         method["candidates"] = hybrid_search.CANDIDATES
         method["rrf_k"] = hybrid_search.RRF_K
+    if args.rerank:
+        method["reranker"] = RERANKER_MODEL
+        method["rerank_candidates"] = reranker.CANDIDATES
     setup = {
         "date": date.today().isoformat(),
         "split": args.split,
@@ -181,8 +187,15 @@ def main() -> None:
     print(", ".join(f"{k}={v}" for k, v in setup.items()))
 
     questions = [q for q in load() if q["split"] == args.split]
-    result = evaluate(questions, RETRIEVERS[args.retriever])
+    retrieve = build(args.retriever, args.rerank)
+    retrieve(questions[0]["question"], LOOK_DEPTH)  # load models before timing
+    start = time.perf_counter()
+    result = evaluate(questions, retrieve)
+    result["seconds_per_question"] = round(
+        (time.perf_counter() - start) / len(questions), 2
+    )
     report(result)
+    print(f"\nTime per question: {result['seconds_per_question']} s")
     if other:
         compare(result, other, args.compare)
 

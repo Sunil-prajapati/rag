@@ -22,6 +22,11 @@ OLLAMA_API_KEY = os.getenv("OLLAMA_API_KEY", "").strip()
 # How passages are found: "vector", "keyword" or "hybrid" (see app/retriever.py)
 SEARCH_METHOD = os.getenv("SEARCH_METHOD", "hybrid").strip().lower()
 
+# Reorders the search results with a second model (see app/reranker.py).
+# It is about 1 GB and adds time to every question.
+RERANKER_MODEL = "BAAI/bge-reranker-base"
+RERANK = os.getenv("RERANK", "false").strip().lower() in ("1", "true", "yes")
+
 DB_SETTINGS = {
     "user": os.environ["POSTGRES_USER"],
     "password": os.environ["POSTGRES_PASSWORD"],
