@@ -145,6 +145,7 @@ details {
   margin-top: 6px;
 }
 details.cited { border-color: var(--accent); }
+details.others { border: 0; padding: 0; }
 summary { cursor: pointer; overflow-wrap: anywhere; }
 .passage {
   white-space: pre-wrap;

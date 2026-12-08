@@ -147,10 +147,22 @@ function showResult(card, result, seconds) {
   for (const warning of result.warnings) {
     card.append(element("div", `Warning: ${warning}`, "warning"));
   }
-  card.append(
-    element("p", `Passages the model was given (answered in ${seconds} s):`, "note"),
-    ...passages.values()
-  );
+  card.append(element("p", `Answered in ${seconds} s`, "note"));
+
+  // One answer on screen: show what it cited, and fold the rest away
+  const shown = [...passages].filter(([n]) => cited.has(n)).map(([, box]) => box);
+  const others = [...passages].filter(([n]) => !cited.has(n)).map(([, box]) => box);
+  if (shown.length) {
+    card.append(element("p", shown.length > 1 ? "Sources:" : "Source:", "note"), ...shown);
+  }
+  if (others.length) {
+    const group = element("details", undefined, "others");
+    const label = shown.length
+      ? `Other passages the model read (${others.length})`
+      : `Passages the model read (${others.length}), none cited`;
+    group.append(element("summary", label, "note"), ...others);
+    card.append(group);
+  }
 }
 
 $("ask-form").addEventListener("submit", async (event) => {
