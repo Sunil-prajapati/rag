@@ -34,7 +34,10 @@ async function showStatus() {
   const status = $("status");
   try {
     const health = await api("/health");
-    status.textContent = `Ready · ${health.store} · ${health.method} search`;
+    const rerank = health.rerank ? " + re-ranker" : "";
+    status.textContent =
+      `Ready · ${health.store} · ${health.method} search${rerank}` +
+      ` · answers by ${health.llm}`;
     status.className = "status";
   } catch (error) {
     status.textContent = error.message;

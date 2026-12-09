@@ -89,6 +89,7 @@ Set these in `.env`, then restart the app.
 | `VECTOR_STORE` | `pgvector` | `qdrant` (run `python -m app.qdrant_store` once) |
 | `SEARCH_METHOD` | `hybrid` | `vector`, `keyword` |
 | `RERANK` | `false` | `true` (about 1.1 GB model, a few seconds per question) |
+| `LLM_PROVIDER` | `ollama` (this computer) | `gemini` (Google's servers, needs `GEMINI_API_KEY` and `GEMINI_MODEL`) |
 | `LLM_BASE_URL`, `LLM_MODEL` | local Ollama, `llama3.2:3b` | see Day 4 |
 
 With Docker Compose, the app's model address is `DOCKER_LLM_BASE_URL` instead

@@ -32,7 +32,7 @@ from app.documents import delete_document
 from app.embed import embed_pending
 from app.embedder import get_model
 from app.ingest import build_chunks, save
-from app.llm import LLMError
+from app.llm import LLMError, describe
 from app.loader import SUPPORTED
 from app.logs import log
 
@@ -56,7 +56,11 @@ async def lifespan(_app: FastAPI):
     if RERANK:
         reranker.get_model()
     log.info(
-        "ready: store=%s method=%s rerank=%s", VECTOR_STORE, SEARCH_METHOD, RERANK
+        "ready: store=%s method=%s rerank=%s llm=%s",
+        VECTOR_STORE,
+        SEARCH_METHOD,
+        RERANK,
+        describe(),
     )
     yield
 
@@ -105,7 +109,13 @@ def health() -> dict:
         conn.execute("SELECT 1")
     if VECTOR_STORE == "qdrant":
         qdrant_store.client().get_collections()
-    return {"status": "ok", "store": VECTOR_STORE, "method": SEARCH_METHOD}
+    return {
+        "status": "ok",
+        "store": VECTOR_STORE,
+        "method": SEARCH_METHOD,
+        "rerank": RERANK,
+        "llm": describe(),
+    }
 
 
 @app.get("/documents")

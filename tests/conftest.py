@@ -20,3 +20,6 @@ for name, value in {
 os.environ["VECTOR_STORE"] = "pgvector"
 os.environ["SEARCH_METHOD"] = "hybrid"
 os.environ["RERANK"] = "false"
+os.environ["LLM_PROVIDER"] = "ollama"  # and no test may use a real key
+os.environ["GEMINI_API_KEY"] = ""
+os.environ["GEMINI_MODEL"] = ""

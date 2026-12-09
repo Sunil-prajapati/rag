@@ -20,6 +20,10 @@ services:
       # Ollama runs on your computer, outside the containers
       LLM_BASE_URL: ${DOCKER_LLM_BASE_URL:-http://host.docker.internal:11434}
       LLM_MODEL: ${LLM_MODEL:-llama3.2:3b}
+      # Only used when LLM_PROVIDER=gemini. The key stays in your .env file.
+      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
       # 1 = use only the models already downloaded
       HF_HUB_OFFLINE: ${HF_HUB_OFFLINE:-0}
     ports:

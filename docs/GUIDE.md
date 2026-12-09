@@ -63,6 +63,7 @@ project's questions. Where it says no, it was chosen by judgement.
 | PostgreSQL 17 + pgvector | Documents, chunks, vectors | One database holds the text, the page numbers and the vectors, and also does keyword search | With Qdrant |
 | Qdrant | A second search engine | To learn a dedicated vector database and compare it with pgvector | With pgvector |
 | `BAAI/bge-small-en-v1.5` | Embeddings | Small enough for a CPU, free, runs locally. 384 numbers per text, reads up to 512 tokens | No |
+| Gemini API (optional) | A stronger, faster answer model | Answers in seconds. Questions and passages go to Google, so it is off by default | No |
 | `BAAI/bge-reranker-base` | Re-ranking | A cross-encoder that runs locally | With no re-ranker |
 | Ollama + `llama3.2:3b` | Writing answers | Free and private, and fits in 8 GB of RAM. Ollama's cloud is an optional setting | No |
 | pypdf | Reading PDFs | Simple, pure Python. It reads text only, so scans do not work | No |
@@ -75,6 +76,18 @@ project's questions. Where it says no, it was chosen by judgement.
 | Docker Compose | Running it | Starts the app and both databases with one command | No |
 
 Exact versions are in [requirements.txt](../requirements.txt).
+
+**Using Gemini instead:** set `LLM_PROVIDER=gemini`, `GEMINI_MODEL` and
+`GEMINI_API_KEY` in `.env`. Only `app/llm.py` changes; search is the same. The
+key travels in a request header, so it never appears in an address or a log.
+Things to know first:
+
+- Your questions and the passages sent with them go to Google. Do not use it for
+  confidential files unless Google's terms for your kind of key allow that.
+- A Google AI Pro subscription and an API key are separate products. Google's
+  terms for keys without billing allow it to use the text to improve its
+  products, and paid terms do not. Read the current terms.
+- The web page shows which model is answering.
 
 **Why local models:** no cost for each question, and with the default settings
 your documents and questions stay on your computer. The price is speed (an

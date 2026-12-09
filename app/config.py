@@ -12,6 +12,13 @@ load_dotenv(ROOT / ".env")
 # Changing it means changing VECTOR(384) in db/schema.sql and re-embedding.
 EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
 
+# Which service writes the answers: "ollama" (default, on this computer) or
+# "gemini" (Google's API: questions and passages are sent to Google).
+# The key goes in .env only, never in code.
+LLM_PROVIDER = os.getenv("LLM_PROVIDER", "ollama").strip().lower()
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "").strip()
+
 # The LLM that writes answers. By default it is Ollama on this computer.
 # For Ollama's cloud, set LLM_BASE_URL=https://ollama.com, a cloud model name
 # and OLLAMA_API_KEY in .env. The local setup needs no key.
